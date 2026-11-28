@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="GPS power saving setup - Netra Battery Sentinel Pro">
-<meta property="og:description" content="One-time setup that lets Netra Battery Sentinel Pro switch location for power saving: grant the app its ADB permission from your browser with a USB cable, or run one command from a computer.">
+<meta property="og:description" content="One-time setup that lets Netra Battery Sentinel Pro switch location for power saving: grant automatically from this page over USB, or wirelessly on the phone itself. No command typing.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/gps-setup.html">
 <title>GPS power saving setup - Netra Battery Sentinel Pro</title>
-<meta name="description" content="One-time setup that lets Netra Battery Sentinel Pro switch location for power saving. Grant the ADB permission from this page with a USB cable, or run one command from a computer. No account, nothing uploaded.">
+<meta name="description" content="One-time setup that lets Netra Battery Sentinel Pro switch location for power saving. Grant automatically from this page over USB, or wirelessly on the phone itself. No account, nothing uploaded.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 :root{--bg:#0b1220;--card:#121c30;--card2:#17233b;--line:#22314f;--text:#e8eefc;--mute:#9db0d3;--accent:#34d399;--accent2:#38bdf8;--warn:#fbbf24}
@@ -40,6 +40,8 @@ pre{background:var(--card2);border:1px solid var(--line);border-radius:10px;padd
 .note{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
 .okbox{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.4);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
 .status{font-size:14px;color:var(--mute);margin-top:12px;white-space:pre-wrap}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:12px 0}
+summary{cursor:pointer;font-weight:700}
 footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </style>
 </head>
@@ -52,53 +54,80 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mute);font-si
 
 <header><div class="wrap">
 <h1>GPS power saving: one-time setup</h1>
-<p class="lead">Android does not let any app switch location on its own. Battery Sentinel Pro can do it for power saving only after you grant it one permission, once, through ADB. This page gives you two honest ways to do that. The grant never changes anything else, and nothing is uploaded from this page.</p>
+<p class="lead">Android does not let any app switch location on its own. Battery Sentinel Pro can do it for power saving only after you grant it one permission, once, through ADB. Pick one of the two automatic ways below - USB straight from this page, or wireless on the phone itself. The grant changes nothing else, and nothing is uploaded from this page.</p>
 </div></header>
 
 <section><div class="wrap">
-<h2>Option 1 - Grant from this page (USB cable)</h2>
+<h2>Option 1 - USB cable, automatic from this page (recommended)</h2>
 <div class="card">
-<h3>What you need</h3>
-<ul>
-<li>A computer (Windows, Mac, Linux or ChromeOS) with <b>Chrome or Edge</b>. Firefox and Safari cannot do this - they do not support WebUSB.</li>
-<li>A USB cable between the computer and your phone.</li>
-<li><b>USB debugging</b> turned on: Settings &gt; About phone &gt; tap "Build number" 7 times, then Settings &gt; Developer options &gt; USB debugging.</li>
-</ul>
+<h3>Step 1 - Turn on USB debugging on the phone (one time)</h3>
+<ol>
+<li>Open <b>Settings &gt; About phone</b> and tap <b>Build number</b> 7 times until it says you are now a developer.</li>
+<li>Open <b>Settings &gt; System &gt; Developer options</b> (on realme, Xiaomi, Oppo and Vivo: Settings &gt; Additional settings &gt; Developer options).</li>
+<li>Switch on <b>USB debugging</b> and confirm.</li>
+</ol>
 </div>
 <div class="card">
-<h3>Then</h3>
+<h3>Step 2 - Connect and grant (automatic)</h3>
 <ol>
-<li>Connect the phone by USB and keep it unlocked.</li>
-<li>Tap <b>Connect phone</b> below and pick your phone in the browser prompt.</li>
+<li>Plug the phone into this computer with a USB cable and keep it unlocked. This needs <b>Chrome or Edge</b> on the computer; Firefox and Safari cannot do this.</li>
+<li>Tap <b>Connect phone and grant</b> below and pick your phone in the browser prompt.</li>
 <li>On the phone, allow the "Allow USB debugging?" prompt (tick "Always allow" if you like).</li>
-<li>Tap <b>Grant GPS permission</b>. That runs exactly one command: <code>pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS</code></li>
+<li>The page then grants the permission by itself - nothing to type. It runs exactly one command: <code>pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS</code></li>
 <li>Open Battery Sentinel Pro and switch on GPS power saving. The app checks the grant itself.</li>
 </ol>
 <p>
-<button class="btn" id="connectBtn">Connect phone</button>
-<button class="btn alt" id="grantBtn" disabled>Grant GPS permission</button>
+<button class="btn" id="connectBtn">Connect phone and grant</button>
 </p>
 <div class="status" id="status">Not connected.</div>
 </div>
-<div class="note">This runs in your browser only. The permission grant happens between your computer and your phone over the USB cable; this website does not see your phone's data and sends nothing anywhere. If the browser flow fails, use Option 2 - it always works.</div>
+<div class="note">This runs in your browser only. The permission grant happens between your computer and your phone over the USB cable; this website does not see your phone's data and sends nothing anywhere.</div>
 </div></section>
 
 <section><div class="wrap">
-<h2>Option 2 - One command from a computer</h2>
+<h2>Option 2 - Wireless, on the phone itself (no cable, no computer)</h2>
+<div class="note">Honest limit: a web page cannot open a wireless connection to your phone - browsers have no direct network access to devices. So the wireless way runs on the phone itself with a small free helper app. You still type nothing: the one command is copied for you below.</div>
 <div class="card">
+<h3>Step 1 - Turn on Wireless debugging on the phone (Android 11 and newer)</h3>
 <ol>
-<li>Turn on USB debugging on the phone (as above).</li>
+<li>Turn on Developer options as in Option 1, Step 1 (Build number, 7 taps).</li>
+<li>Open <b>Settings &gt; Developer options &gt; Wireless debugging</b> and switch it on. Keep the phone on your Wi-Fi.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Step 2 - Install the free helper app</h3>
+<p>Install <b>aShell</b> (free, open source) from Google Play: <a href="https://play.google.com/store/apps/details?id=in.sunilpaulmathew.ashell">play.google.com/store/apps/details?id=in.sunilpaulmathew.ashell</a></p>
+</div>
+<div class="card">
+<h3>Step 3 - Pair once</h3>
+<ol>
+<li>Open aShell and choose <b>Wireless debugging</b>. It asks for a pairing code.</li>
+<li>On the phone go to <b>Developer options &gt; Wireless debugging &gt; Pair device with pairing code</b>. A code, IP address and port appear.</li>
+<li>Enter the code and port in aShell (split screen makes this easier). This pairing is needed only once.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Step 4 - Run the one command</h3>
+<p>Tap copy, paste into aShell, run:</p>
+<pre id="wirelessCmd">pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS</pre>
+<p><button class="btn" id="copyBtn">Copy command</button> <span class="status" id="copyStatus"></span></p>
+<p>Done - open Battery Sentinel Pro and switch on GPS power saving. The app checks the grant itself.</p>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>If neither way works</h2>
+<details>
+<summary>Manual command from a computer (always works, needs typing)</summary>
+<ol>
+<li>Turn on USB debugging on the phone (Option 1, Step 1).</li>
 <li>On the computer, install Android platform-tools (free, from Google): <a href="https://developer.android.com/tools/releases/platform-tools">developer.android.com/tools/releases/platform-tools</a></li>
 <li>Connect the phone by USB, allow the debugging prompt on the phone, then run:</li>
 </ol>
 <pre>adb devices
 adb shell pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS</pre>
-<p>The first line should list your phone as "device". The second grants the permission. Done - open the app and switch on GPS power saving.</p>
-</div>
-<div class="card">
-<h3>From a second Android phone instead of a computer</h3>
-<p>Apps such as "aShell" or "Bugjaeger" can run the same command over wireless debugging (Android 11+): pair once from Settings &gt; Developer options &gt; Wireless debugging, then run the same <code>pm grant</code> command. A web page cannot do wireless pairing - that is a browser limit, not an app limit.</p>
-</div>
+<p>The first line should list your phone as "device". The second grants the permission.</p>
+</details>
 </div></section>
 
 <section><div class="wrap">
@@ -120,14 +149,15 @@ Part of <a href="https://prayagi-store-and-services.github.io/netra-eco/">Netra 
 <script type="module">
 const statusEl = document.getElementById('status');
 const connectBtn = document.getElementById('connectBtn');
-const grantBtn = document.getElementById('grantBtn');
+const copyBtn = document.getElementById('copyBtn');
+const copyStatus = document.getElementById('copyStatus');
 const PKG = 'com.aistudio.batterysentinel.ntra';
 const GRANT_CMD = 'pm grant ' + PKG + ' android.permission.WRITE_SECURE_SETTINGS';
-let adb = null;
 
 function say(msg) { statusEl.textContent = msg; }
 
 connectBtn.addEventListener('click', async () => {
+  connectBtn.disabled = true;
   try {
     say('Loading ADB library...');
     const adbMod = await import('https://esm.sh/@yume-chan/adb@2.1.0');
@@ -146,18 +176,8 @@ connectBtn.addEventListener('click', async () => {
       connection,
       credentialStore,
     });
-    adb = new adbMod.Adb(transport);
-    say('Connected to ' + device.serial + '. Now tap "Grant GPS permission".');
-    grantBtn.disabled = false;
-  } catch (e) {
-    say('Could not connect: ' + (e && e.message ? e.message : e) + '\nIf the phone asked nothing, check the cable and USB debugging, then try again. Option 2 below always works.');
-  }
-});
-
-grantBtn.addEventListener('click', async () => {
-  if (!adb) return;
-  try {
-    say('Granting...');
+    const adb = new adbMod.Adb(transport);
+    say('Connected to ' + device.serial + '. Granting permission automatically...');
     let out = '';
     try {
       out = await adb.subprocess.noneOrOne().spawnWaitText(GRANT_CMD);
@@ -173,7 +193,22 @@ grantBtn.addEventListener('click', async () => {
       say('Done. Open Battery Sentinel Pro and switch on GPS power saving - the app checks the grant itself.');
     }
   } catch (e) {
-    say('Grant failed: ' + (e && e.message ? e.message : e) + '\nUse Option 2 below.');
+    say('Could not finish: ' + (e && e.message ? e.message : e) + '\nIf the phone asked nothing, check the cable and USB debugging, then try again. Option 2 below needs no cable or computer.');
+  } finally {
+    connectBtn.disabled = false;
+  }
+});
+
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(GRANT_CMD);
+    copyStatus.textContent = 'Copied. Now paste it in aShell.';
+  } catch (e) {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('wirelessCmd'));
+    const s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    copyStatus.textContent = 'Command selected - long-press and copy.';
   }
 });
 </script>
