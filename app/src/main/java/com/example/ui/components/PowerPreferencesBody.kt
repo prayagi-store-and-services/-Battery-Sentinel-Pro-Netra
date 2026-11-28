@@ -128,6 +128,11 @@ fun PowerPreferencesBody() {
             com.example.service.GpsPowerController.setEnabled(context, on)
             tick++
         }
+        if (!gpsGrant) {
+            androidx.compose.material3.TextButton(onClick = {
+                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/gps-setup.html")))
+            }) { Text("Open step-by-step setup page", fontSize = 12.sp) }
+        }
         PrefRow(
             "Brightness preference",
             if (canWrite) "Sets brightness to a saving level (" + (PowerPrefs.SAVING_BRIGHTNESS * 100 / 255) + "%). Off restores your saved brightness and mode."
