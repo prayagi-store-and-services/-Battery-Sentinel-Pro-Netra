@@ -4,6 +4,14 @@ All user-facing release notes are maintained here. The guarded release workflow 
 
 ## [Unreleased]
 
+### Added
+- Settings: the GPS power saving card now opens the website GPS setup page when the ADB grant is missing, so the setup guide is one tap away from the app.
+
+### Verification limits
+- Automated CI evidence only (Guarded Release gates: exact-head check, debug build and unit tests, PDF instrumentation, CodeQL, signed-APK certificate continuity and version readback). Physical install, link opening and on-device behavior are NOT VERIFIED. No power saving, cooling or charging hardware-control claim. Keep Play Protect ON.
+
+## [2.2.46] - 2026-11-28
+
 ### Fixed
 - Charging time estimates (full, empty and the selected target) now use the phone's own measured charging history, scaled to the current charging speed, instead of a plain session average. When history is missing or conditions change (pause, stall, charger or target change), the estimate falls back to the current session trend instead of reusing an old measured pace.
 - Brightness saver recovery: if a new saving target is rejected after a successful dim, the previously applied value is restored instead of being lost, and later manual changes are preserved.
