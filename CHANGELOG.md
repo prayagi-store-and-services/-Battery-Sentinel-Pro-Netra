@@ -4,6 +4,19 @@ All user-facing release notes are maintained here. The guarded release workflow 
 
 ## [Unreleased]
 
+### Fixed
+- Charging time estimates (full, empty and the selected target) now use the phone's own measured charging history, scaled to the current charging speed, instead of a plain session average. When history is missing or conditions change (pause, stall, charger or target change), the estimate falls back to the current session trend instead of reusing an old measured pace.
+- Brightness saver recovery: if a new saving target is rejected after a successful dim, the previously applied value is restored instead of being lost, and later manual changes are preserved.
+- Thermal status: a missing or failed OS thermal reading now shows Unavailable instead of a made-up Normal. Duplicate thermal listener registration is blocked and the listener is removed correctly when the service stops.
+
+### Internal
+- Added an internal power-decision contract with tests (no consumer wired in, no behavior change) and internal V2 design documents.
+
+### Verification limits
+- Automated CI evidence plus the owner's on-phone test-APK check before publication. Physical heat, drain, ETA accuracy and thermal behavior are verified only through that check, not claimed beyond it. No watt accuracy, cooling, charging hardware control or power saving claim. Keep Play Protect ON.
+
+## [2.2.45] - 2026-11-19
+
 ### Changed
 - Charging type uses Android ENERGY_COUNTER changes over elapsed time to estimate net stored-energy rate. It does not classify from voltage times current or claim charger-output watts. Missing, unsupported, stale, invalid or insufficient observations show Unavailable, without a Normal fallback. Electrical sensor telemetry and ETA keep their separate existing roles.
 - Existing charging-type speech uses short type-only phrases through the existing announcement owner. Saved OFF remains OFF. Stale or superseded queued types are discarded, with the existing media/call/night gates retained. Bluetooth device speech remains forbidden.
