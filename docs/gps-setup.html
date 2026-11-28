@@ -86,7 +86,7 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mute);font-si
 
 <section><div class="wrap">
 <h2>Option 2 - Wireless, on the phone itself (no cable, no computer)</h2>
-<div class="note">Honest limit: a web page cannot open a wireless connection to your phone - browsers have no direct network access to devices. So the wireless way runs on the phone itself with a small free helper app. You still type nothing: the one command is copied for you below.</div>
+<div class="note">Honest limit: a web page cannot open a wireless connection to your phone - browsers have no direct network access to devices. So the wireless way runs on the phone itself with a small helper app that is completely free (no payment, no ads, open source). You still type nothing: the one command is copied for you below.</div>
 <div class="card">
 <h3>Step 1 - Turn on Wireless debugging on the phone (Android 11 and newer)</h3>
 <ol>
@@ -96,19 +96,24 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mute);font-si
 </div>
 <div class="card">
 <h3>Step 2 - Install the free helper app</h3>
-<p>Install <b>aShell</b> (free, open source) from Google Play: <a href="https://play.google.com/store/apps/details?id=in.sunilpaulmathew.ashell">play.google.com/store/apps/details?id=in.sunilpaulmathew.ashell</a></p>
+<p>Install <b>aShell You</b> - free and open source (GPL), no payment, no ads:</p>
+<ul>
+<li><b>Direct download (fastest):</b> open <a href="https://f-droid.org/packages/in.hridayan.ashell/">f-droid.org/packages/in.hridayan.ashell</a> and tap <b>Download APK</b>. No account, no F-Droid app needed.</li>
+<li><b>Or from GitHub:</b> <a href="https://github.com/DP-Hridayan/aShellYou/releases/latest">github.com/DP-Hridayan/aShellYou/releases/latest</a> - download the APK under Assets.</li>
+</ul>
+<p>Android will ask once to allow installs from your browser - this is normal for any app installed outside Google Play. (The older aShell app on Google Play now costs money; aShell You is the free, open-source one, so it costs you nothing.)</p>
 </div>
 <div class="card">
 <h3>Step 3 - Pair once</h3>
 <ol>
-<li>Open aShell and choose <b>Wireless debugging</b>. It asks for a pairing code.</li>
-<li>On the phone go to <b>Developer options &gt; Wireless debugging &gt; Pair device with pairing code</b>. A code, IP address and port appear.</li>
-<li>Enter the code and port in aShell (split screen makes this easier). This pairing is needed only once.</li>
+<li>Open aShell You and pick <b>This device</b> with <b>Wireless debugging</b>. It shows a pairing notification.</li>
+<li>On the phone go to <b>Developer options &gt; Wireless debugging &gt; Pair device with pairing code</b>. A 6-digit code, IP address and port appear.</li>
+<li>Type the code into aShell You's notification (split screen makes this easier). This pairing is needed only once - aShell You reconnects by itself afterwards.</li>
 </ol>
 </div>
 <div class="card">
 <h3>Step 4 - Run the one command</h3>
-<p>Tap copy, paste into aShell, run:</p>
+<p>Tap copy, paste into aShell You, run:</p>
 <pre id="wirelessCmd">pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS</pre>
 <p><button class="btn" id="copyBtn">Copy command</button> <span class="status" id="copyStatus"></span></p>
 <p>Done - open Battery Sentinel Pro and switch on GPS power saving. The app checks the grant itself.</p>
@@ -202,7 +207,7 @@ connectBtn.addEventListener('click', async () => {
 copyBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(GRANT_CMD);
-    copyStatus.textContent = 'Copied. Now paste it in aShell.';
+    copyStatus.textContent = 'Copied. Now paste it in aShell You.';
   } catch (e) {
     const r = document.createRange();
     r.selectNodeContents(document.getElementById('wirelessCmd'));
