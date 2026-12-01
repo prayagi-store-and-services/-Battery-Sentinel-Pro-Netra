@@ -1,0 +1,50 @@
+name: PR344 test APK (debug, not a release)
+
+on:
+  push:
+    branches: [test-apk/pr344-weather-removal-20261201]
+
+permissions:
+  contents: read
+
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Generate CI-only debug signing key
+        run: >-
+          keytool -genkeypair -keystore debug.keystore -storepass android
+          -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048
+          -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
+      - name: Build debug APK only
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
+      - name: Record APK hash
+        run: |
+          cp app/build/outputs/apk/debug/*.apk bspn-pr344-test.apk
+          sha256sum bspn-pr344-test.apk | tee bspn-pr344-sha256.txt
+          echo "commit $GITHUB_SHA" | tee -a bspn-pr344-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bspn-pr344-test-apk
+          retention-days: 3
+          path: |
+            bspn-pr344-test.apk
+            bspn-pr344-sha256.txt
+          if-no-files-found: error
