@@ -15,32 +15,25 @@ import org.robolectric.annotation.Config
 class ThermalDiagnosisFiniteInputTest {
     private fun investigator() = ThermalCauseInvestigator(ApplicationProvider.getApplicationContext<Application>())
 
-    @Test fun nanAmbientCannotReportNormalContext() {
-        assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
-            investigator().diagnoseThermalCause(42f, Float.NaN).state)
-    }
-    @Test fun infiniteAmbientCannotAttributeEnvironmentalHeat() {
-        for (ambient in listOf(Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
-            assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
-                investigator().diagnoseThermalCause(42f, ambient, isCharging = true).state)
-        }
-    }
     @Test fun nanBatteryCannotReportNormalContext() {
         assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
-            investigator().diagnoseThermalCause(Float.NaN, 25f).state)
+            investigator().diagnoseThermalCause(Float.NaN).state)
     }
     @Test fun infiniteBatteryCannotAttributeInternalHeat() {
         for (battery in listOf(Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
             assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
-                investigator().diagnoseThermalCause(battery, 25f).state)
+                investigator().diagnoseThermalCause(battery).state)
         }
     }
-    @Test fun finiteInputsKeepExistingDiagnosis() {
-        assertEquals(EnvironmentalHeatDiagnosis.INTERNAL_HEAT_LIKELY,
-            investigator().diagnoseThermalCause(42f, 25f).state)
-        assertEquals(EnvironmentalHeatDiagnosis.ENVIRONMENTAL_HEAT_LIKELY,
-            investigator().diagnoseThermalCause(42f, 37f).state)
-        assertEquals(EnvironmentalHeatDiagnosis.MIXED_HEAT_CONTEXT,
-            investigator().diagnoseThermalCause(42f, 37f, isCharging = true).state)
+    @Test fun missingAmbientReadingIsTruthfullyUnavailable() {
+        // Weather input removed (1 Dec 2026, owner-approved M1): ambient comes only
+        // from the device ambient sensor. With no sensor reading the diagnosis must
+        // stay unavailable instead of fabricating an environmental heat cause.
+        assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
+            investigator().diagnoseThermalCause(42f).state)
+        assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
+            investigator().diagnoseThermalCause(42f, isCharging = true).state)
+        assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA,
+            investigator().diagnoseThermalCause(42f, isHeavyLoad = true).state)
     }
 }
