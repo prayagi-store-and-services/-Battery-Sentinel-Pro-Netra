@@ -4,7 +4,6 @@ import com.example.model.AdaptiveWarningCategory
 import com.example.model.TemperatureDeviation
 import com.example.service.ClimateBaselineEngine
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ClimateFiniteTelemetryTest {
@@ -15,7 +14,6 @@ class ClimateFiniteTelemetryTest {
             val result = ClimateBaselineEngine.computeAdaptiveThermalContext("IN", 42f, value)
             assertEquals(TemperatureDeviation.INSUFFICIENT_CONTEXT, result.temperatureDeviation)
             assertEquals(AdaptiveWarningCategory.INSUFFICIENT_CONTEXT, result.warningCategory)
-            assertFalse(result.isHotWeatherAttributed)
         }
     }
 

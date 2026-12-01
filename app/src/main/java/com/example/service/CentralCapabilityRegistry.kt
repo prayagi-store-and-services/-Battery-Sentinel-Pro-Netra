@@ -276,9 +276,6 @@ class CentralCapabilityRegistry(private val context: Context) {
             else -> CapabilityStatus.AVAILABLE
         }
 
-        // 27. Weather Capability
-        map[CapabilityType.WEATHER] = CapabilityStatus.AVAILABLE
-
         // 28. Environmental Context Capability
         map[CapabilityType.ENVIRONMENTAL_CONTEXT] = CapabilityStatus.AVAILABLE
 
@@ -332,7 +329,6 @@ class CentralCapabilityRegistry(private val context: Context) {
         CapabilityType.STORAGE_CACHE_OPERATIONS -> "Local Storage & Cache Manager"
         CapabilityType.BRIGHTNESS_CONTROL -> "Adaptive Brightness & Thermal Control"
         CapabilityType.LOCATION -> "Geo-Location & Country Detection"
-        CapabilityType.WEATHER -> "Ambient Weather Telemetry"
         CapabilityType.ENVIRONMENTAL_CONTEXT -> "Environmental Context Attribution"
         CapabilityType.CLIMATE_BASELINE -> "Geo-Climate Adaptive Thermal Engine"
         CapabilityType.AUDIO_ROUTING_FALLBACK -> "Audio Routing & Fallback Engine"

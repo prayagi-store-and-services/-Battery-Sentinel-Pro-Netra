@@ -63,7 +63,7 @@ private fun batteryStatus(c: Context): String = try {
 private fun bsPermissions(): List<BsPerm> = listOf(
     BsPerm("Notifications", "Used to show battery alerts and the running-service notice.",
         { runtimeFrom(33, it, android.Manifest.permission.POST_NOTIFICATIONS) }, { appDetails(it) }),
-    BsPerm("Location", "Used for weather and climate context and to work out your country for region-aware features. Not stored on a server.",
+    BsPerm("Location", "Used to work out your country for region-aware features. Not stored on a server.",
         { runtime(it, android.Manifest.permission.ACCESS_FINE_LOCATION) }, { appDetails(it) }),
     BsPerm("Nearby devices (Bluetooth)", "Used to show connected Bluetooth devices and their battery on the Devices screen.",
         { runtimeFrom(31, it, android.Manifest.permission.BLUETOOTH_CONNECT) }, { appDetails(it) }),

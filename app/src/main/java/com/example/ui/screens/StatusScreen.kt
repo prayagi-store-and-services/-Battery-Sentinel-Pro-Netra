@@ -489,11 +489,6 @@ fun StatusScreen(
             SparklineChart(records = sparklineRecords, dangerThreshold = 40.0f)
         }
 
-        // Geo-Climate Adaptive Thermal Baseline Sentinel
-        com.example.ui.components.GeoClimateAdaptiveCard(
-            canonical = canonical,
-            viewModel = viewModel
-        )
 
         // D. Charging Intelligence
         SentinelCard(

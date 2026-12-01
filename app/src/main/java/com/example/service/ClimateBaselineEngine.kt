@@ -119,7 +119,6 @@ object ClimateBaselineEngine {
         }
 
         // 3. Warning Category & Contextual Attribution
-        var isHotWeatherAttributed = false
         val warningCategory: AdaptiveWarningCategory
         val diagnosticMessage: String
 
@@ -133,7 +132,6 @@ object ClimateBaselineEngine {
             ambient != null && ambient >= 38.0f &&
                 battery != null && battery <= (maxExpected ?: 41.0f) -> {
                 warningCategory = AdaptiveWarningCategory.CLIMATE_ELEVATED
-                isHotWeatherAttributed = true
                 diagnosticMessage = "High ambient temperature (${String.format("%.1f", ambient)}°C) detected. Device temperature (${String.format("%.1f", battery)}°C) is elevated but consistent with current environmental conditions."
             }
             // Thermal anomaly: Low/moderate ambient but battery is strongly above baseline while idle
@@ -164,8 +162,7 @@ object ClimateBaselineEngine {
             temperatureDeviation = deviation,
             warningCategory = warningCategory,
             diagnosticMessage = diagnosticMessage,
-            environmentalConfidence = confidence,
-            isHotWeatherAttributed = isHotWeatherAttributed
+            environmentalConfidence = confidence
         )
     }
 

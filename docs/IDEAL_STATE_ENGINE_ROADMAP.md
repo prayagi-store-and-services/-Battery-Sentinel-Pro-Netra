@@ -26,7 +26,7 @@ Inspect the full existing application and establish the Central Unit as the sole
 Implement the Ideal State model for screen-off and idle operation. Screen-off confirmation/debounce; 30°C as the **ideal idle temperature target**; approximately 40% free RAM as an optimization target; approximately 60% CPU headroom as an optimization target. These are optimization targets, not promises that every physical environment/device can always achieve them.
 
 ### Phase 3 — Thermal Intelligence + Environmental Heat Detection
-Integrate battery temperature, Android thermal status, ambient sensor where supported, location/climate context, weather context, idle baseline and environmental-vs-internal heat evidence. Environmental context may modify diagnosis/optimization intensity but must never disable critical thermal safety.
+Integrate battery temperature, Android thermal status, ambient sensor where supported, location/climate context, idle baseline and environmental-vs-internal heat evidence. Environmental context may modify diagnosis/optimization intensity but must never disable critical thermal safety.
 
 ### Phase 4 — Maximum Battery Saving + System Idle Optimization
 Prioritize battery saving: minimize Nethra workload, unnecessary CPU/RAM use, wakeups and polling; defer non-critical work; reduce Nethra network activity; cooperate with Android idle/Doze; use only legitimate supported advanced capabilities; track screen-off drain and device-specific baselines.
@@ -50,7 +50,7 @@ If a real device/other application indicates approximately 40W while Nethra repo
 One Announcement Engine and one Queue. Announce canonical charging transitions and speed changes, thermal/low-battery events and configured device events. Phone speaker is the mandatory primary/default announcement path. Bluetooth output is additionally used automatically where Android/device capabilities support it. Do not fake simultaneous routing when Android prevents it; document the actual limitation. No duplicate TTS/queue.
 
 ### Phase 8 — Permissions + Capability Registry + Advanced Access
-Centralize runtime/special-access state and advanced capability detection. Include relevant battery, thermal, sensor, location, weather, audio, CPU, process, network, Doze, charging-limit, Shizuku and root capabilities. Advanced access is optional; the app must continue to function without it. Never report unsupported capabilities as available.
+Centralize runtime/special-access state and advanced capability detection. Include relevant battery, thermal, sensor, location, audio, CPU, process, network, Doze, charging-limit, Shizuku and root capabilities. Advanced access is optional; the app must continue to function without it. Never report unsupported capabilities as available.
 
 ### Phase 9 — Monitoring UI + Widgets + Settings + Logs
 Integrate the completed feature set into the existing five tabs: Home, Battery, Monitoring, Devices, Settings. Add the Widgets access button near the app name in the top header, not as a sixth tab. Widgets and Monitoring must consume Central Unit data. Provide truthful metrics, settings, logs and widget previews/placement flows without duplicate architectures.
