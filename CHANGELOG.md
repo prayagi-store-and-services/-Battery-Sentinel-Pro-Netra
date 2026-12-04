@@ -4,6 +4,14 @@ All user-facing release notes are maintained here. The guarded release workflow 
 
 ## [Unreleased]
 
+### Removed
+- Weather Guardian is removed. The weather card, its Open-Meteo lookup and the ambient-sensor listener it used are gone, so the app makes no weather network request and sends no location for weather.
+
+### Verification limits
+- Automated CI evidence plus the owner's on-phone test-APK check before publication. Physical heat, drain and on-device behavior are verified only through that check, not claimed beyond it. No power saving, cooling or charging hardware-control claim. Keep Play Protect ON.
+
+## [2.2.47] - 2026-11-28
+
 ### Added
 - Settings: the GPS power saving card now opens the website GPS setup page when the ADB grant is missing, so the setup guide is one tap away from the app.
 
