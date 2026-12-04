@@ -82,18 +82,16 @@ class CanonicalStatePublicationTest {
         // Runtime still defaults to IO; the fixture tests stale publication, not real location lookup.
         val center = NetraCentralDataCenter(backgroundDispatcher = kotlinx.coroutines.test.StandardTestDispatcher())
         center.initCapabilityRegistry(androidx.test.core.app.ApplicationProvider.getApplicationContext())
-        center.updateLocationAndWeatherDirect(
-            com.example.model.LocationContextState(countryCode = "IN"),
-            com.example.model.WeatherContextState(temperatureCelsius = 28f, isAvailable = true)
+        center.updateLocationDirect(
+            com.example.model.LocationContextState(countryCode = "IN")
         )
         val candidate = center.centralState.value.copy(batteryLevel = 88, temperatureCelsius = 39f,
             capabilities = mapOf(com.example.model.CapabilityType.BATTERY_CURRENT to com.example.model.CapabilityStatus.AVAILABLE))
         center.processBluetoothDevices(listOf(com.example.model.BluetoothDeviceItem(
             name = "Headset", address = "AA:BB", isConnected = true, isPaired = true,
             deviceType = "Headset", batteryPercent = 65, profile = "A2DP")))
-        center.updateLocationAndWeatherDirect(
-            com.example.model.LocationContextState(countryCode = "GB"),
-            com.example.model.WeatherContextState(temperatureCelsius = 15f, isAvailable = true))
+        center.updateLocationDirect(
+            com.example.model.LocationContextState(countryCode = "GB"))
         val before = center.centralState.value
         center.publishTelemetryState(candidate)
         val state = center.centralState.value
@@ -101,9 +99,8 @@ class CanonicalStatePublicationTest {
         assertEquals(65, state.bluetoothBatteryPercent)
         assertEquals(before.bluetoothDevices, state.bluetoothDevices)
         assertEquals("GB", state.locationContext.countryCode)
-        assertEquals(15f, state.weatherContext.temperatureCelsius)
         assertEquals(com.example.service.ClimateBaselineEngine.computeAdaptiveThermalContext(
-            countryCode = "GB", ambientTempCelsius = 15f, actualBatteryTempCelsius = 39f,
+            countryCode = "GB", ambientTempCelsius = null, actualBatteryTempCelsius = 39f,
             deviceIdleState = candidate.deviceIdleState, isCharging = candidate.isCharging), state.adaptiveThermalContext)
         assertEquals(com.example.model.CapabilityStatus.AVAILABLE,
             state.capabilities[com.example.model.CapabilityType.BATTERY_CURRENT])

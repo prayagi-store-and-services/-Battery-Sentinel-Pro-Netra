@@ -15,7 +15,7 @@ data class ThermalCauseDiagnosisResult(
 
 /**
  * Investigates potential root causes of high temperature when critical thermal control is active (>40°C).
- * Distinguishes external/environmental heat vs internal device-generated heat using public Android Sensor APIs & Weather context.
+ * Distinguishes external/environmental heat vs internal device-generated heat using the device ambient temperature sensor when present.
  * Only activated conditionally on thermal events to avoid battery drain, and stopped upon recovery (<=35°C).
  */
 class ThermalCauseInvestigator(private val context: Context) : SensorEventListener {
@@ -56,11 +56,10 @@ class ThermalCauseInvestigator(private val context: Context) : SensorEventListen
 
     fun diagnoseThermalCause(
         batteryTempCelsius: Float,
-        weatherAmbientTempCelsius: Float? = null,
         isCharging: Boolean = false,
         isHeavyLoad: Boolean = false
     ): ThermalCauseDiagnosisResult {
-        val ambient = (lastAmbientReading ?: weatherAmbientTempCelsius)?.takeIf { it.isFinite() }
+        val ambient = lastAmbientReading?.takeIf { it.isFinite() }
 
         return when {
             ambient == null || !batteryTempCelsius.isFinite() -> {

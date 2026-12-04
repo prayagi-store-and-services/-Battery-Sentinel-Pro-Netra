@@ -247,12 +247,8 @@ class NetraViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             NetraApplication.instance.centralDataCenter.processBluetoothObservation(BluetoothHelper.observe(app))
             _appUsageDrain.value = if (PermissionHelper.isUsageAccessGranted(app)) UsageStatsHelper.getAppUsageDrainList(app) else emptyList()
-            NetraApplication.instance.centralDataCenter.refreshLocationAndWeather()
+            NetraApplication.instance.centralDataCenter.refreshLocationContext()
         }
-    }
-
-    fun refreshEnvironmentalContext(force: Boolean = false) {
-        NetraApplication.instance.centralDataCenter.refreshLocationAndWeather(force)
     }
 
     fun refreshAppUsage() {

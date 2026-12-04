@@ -528,12 +528,6 @@ private fun SystemTelemetryTabContent(
             }
         }
 
-        item {
-            com.example.ui.components.GeoClimateAdaptiveCard(
-                canonical = canonical,
-                viewModel = viewModel
-            )
-        }
 
         item {
             SentinelCard(

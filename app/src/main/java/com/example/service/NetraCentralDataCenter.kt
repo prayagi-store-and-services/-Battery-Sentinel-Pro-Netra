@@ -60,7 +60,6 @@ class NetraCentralDataCenter(
     private var capabilityRegistry: CentralCapabilityRegistry? = null
     private var thermalInvestigator: ThermalCauseInvestigator? = null
     private var locationResolver: LocationCountryResolver? = null
-    private var weatherEngine: WeatherContextEngine? = null
     private var lastValidStatePrefs: android.content.SharedPreferences? = null
     var networkOptimizationEngine: NetworkOptimizationEngine? = null
 
@@ -71,10 +70,9 @@ class NetraCentralDataCenter(
         capabilityRegistry = registry
         thermalInvestigator = ThermalCauseInvestigator(context)
         locationResolver = LocationCountryResolver(context)
-        weatherEngine = WeatherContextEngine(context)
         initNetworkOptimizationEngine(context = context)
         refreshCapabilities()
-        refreshLocationAndWeather()
+        refreshLocationContext()
     }
 
     fun initNetworkOptimizationEngine(
@@ -94,30 +92,11 @@ class NetraCentralDataCenter(
         }
     }
 
-    fun refreshLocationAndWeather(forceWeather: Boolean = false) {
+    fun refreshLocationContext() {
         backgroundScope.launch {
             val currentLoc = locationResolver?.resolveLocationContext() ?: return@launch
             val oldState = _centralState.value
-
-            // Field-level last-valid retention for location
-            val mergedLoc = com.example.model.LocationContextState(
-                countryCode = currentLoc.countryCode ?: oldState.locationContext.countryCode,
-                countryName = if (currentLoc.countryName != null && currentLoc.countryName != "Unknown") currentLoc.countryName else oldState.locationContext.countryName ?: currentLoc.countryName,
-                regionName = currentLoc.regionName ?: oldState.locationContext.regionName,
-                locality = currentLoc.locality ?: oldState.locationContext.locality,
-                locationAccuracyMeters = currentLoc.locationAccuracyMeters ?: oldState.locationContext.locationAccuracyMeters,
-                locationSource = currentLoc.locationSource ?: oldState.locationContext.locationSource,
-                latitude = currentLoc.latitude ?: oldState.locationContext.latitude,
-                longitude = currentLoc.longitude ?: oldState.locationContext.longitude,
-                permissionState = currentLoc.permissionState,
-                lastUpdated = currentLoc.lastUpdated
-            )
-
-            // Fetch weather asynchronously for the location
-            val currentWeather = weatherEngine?.fetchWeatherContext(mergedLoc.latitude, mergedLoc.longitude, forceWeather)
-                ?: com.example.model.WeatherContextState(isAvailable = false)
-
-            updateLocationAndWeatherDirect(currentLoc, currentWeather)
+            updateLocationDirect(currentLoc)
             val published = _centralState.value
 
             // Emit CLIMATE_CONTEXT_UPDATED event
@@ -127,16 +106,15 @@ class NetraCentralDataCenter(
                     eventType = NetraEventType.CLIMATE_CONTEXT_UPDATED,
                     timestamp = System.currentTimeMillis(),
                     previousValue = oldState.locationContext.countryCode,
-                    newValue = "${published.locationContext.countryCode} • ${published.weatherContext.temperatureCelsius}°C",
+                    newValue = published.locationContext.countryCode,
                     source = "ClimateEngine"
                 )
             )
         }
     }
 
-    fun updateLocationAndWeatherDirect(
-        location: com.example.model.LocationContextState,
-        weather: com.example.model.WeatherContextState
+    fun updateLocationDirect(
+        location: com.example.model.LocationContextState
     ) {
         _centralState.update { oldState ->
             val mergedLoc = com.example.model.LocationContextState(
@@ -152,23 +130,13 @@ class NetraCentralDataCenter(
                 lastUpdated = location.lastUpdated
             )
 
-            val mergedWeather = com.example.model.WeatherContextState(
-                temperatureCelsius = weather.temperatureCelsius ?: oldState.weatherContext.temperatureCelsius,
-                feelsLikeCelsius = weather.feelsLikeCelsius ?: oldState.weatherContext.feelsLikeCelsius,
-                humidityPercent = weather.humidityPercent ?: oldState.weatherContext.humidityPercent,
-                condition = if (weather.isAvailable) weather.condition else oldState.weatherContext.condition,
-                conditionText = weather.conditionText ?: oldState.weatherContext.conditionText,
-                isPrecipitating = weather.isPrecipitating ?: oldState.weatherContext.isPrecipitating,
-                windSpeedKmh = weather.windSpeedKmh ?: oldState.weatherContext.windSpeedKmh,
-                severeWeatherAlert = if (weather.isAvailable) weather.severeWeatherAlert else oldState.weatherContext.severeWeatherAlert,
-                weatherSource = weather.weatherSource ?: oldState.weatherContext.weatherSource,
-                lastUpdated = weather.lastUpdated,
-                isAvailable = weather.isAvailable || (oldState.weatherContext.temperatureCelsius != null)
-            )
-
+            // Weather lookup removed (owner decision 13 Nov 2026, Q25 = 1): no network
+            // caller and no always-registered ambient listener remain here. Climate
+            // baseline runs on country plus device-side inputs only and reports its
+            // own insufficient-data state when no ambient reading exists.
             val newAdaptiveThermal = ClimateBaselineEngine.computeAdaptiveThermalContext(
                 countryCode = mergedLoc.countryCode,
-                ambientTempCelsius = mergedWeather.temperatureCelsius,
+                ambientTempCelsius = null,
                 actualBatteryTempCelsius = oldState.temperatureCelsius,
                 deviceIdleState = oldState.deviceIdleState,
                 isCharging = oldState.isCharging
@@ -176,7 +144,6 @@ class NetraCentralDataCenter(
 
             oldState.copy(
                 locationContext = mergedLoc,
-                weatherContext = mergedWeather,
                 adaptiveThermalContext = newAdaptiveThermal
         )
         }
@@ -894,7 +861,6 @@ class NetraCentralDataCenter(
             val diagnosisResult = if (mergedTempCelsius != null) {
                 thermalInvestigator?.diagnoseThermalCause(
                     batteryTempCelsius = mergedTempCelsius,
-                    weatherAmbientTempCelsius = oldState.weatherContext.temperatureCelsius,
                     isCharging = mergedIsCharging == true,
                     isHeavyLoad = (mergedCurrentMa != null && kotlin.math.abs(mergedCurrentMa) > 500)
                 )
@@ -911,7 +877,7 @@ class NetraCentralDataCenter(
 
             val adaptiveThermal = ClimateBaselineEngine.computeAdaptiveThermalContext(
                 countryCode = oldState.locationContext.countryCode,
-                ambientTempCelsius = oldState.weatherContext.temperatureCelsius,
+                ambientTempCelsius = null,
                 actualBatteryTempCelsius = mergedTempCelsius,
                 deviceIdleState = deviceIdleState,
                 isCharging = mergedIsCharging
@@ -993,7 +959,6 @@ class NetraCentralDataCenter(
                 thermalCauseDiagnosis = thermalDiagnosis,
                 environmentalDiagnosis = envDiagnosis,
                 locationContext = oldState.locationContext,
-                weatherContext = oldState.weatherContext,
                 deviceIdleState = deviceIdleState,
                 adaptiveThermalContext = adaptiveThermal,
                 pipelineLatency = latencyMetrics,
@@ -1078,7 +1043,7 @@ class NetraCentralDataCenter(
             deviceIdleState = candidate.deviceIdleState,
             adaptiveThermalContext = ClimateBaselineEngine.computeAdaptiveThermalContext(
                 countryCode = current.locationContext.countryCode,
-                ambientTempCelsius = current.weatherContext.temperatureCelsius,
+                ambientTempCelsius = null,
                 actualBatteryTempCelsius = candidate.temperatureCelsius,
                 deviceIdleState = candidate.deviceIdleState,
                 isCharging = candidate.isCharging

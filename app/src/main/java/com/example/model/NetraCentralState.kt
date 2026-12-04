@@ -107,7 +107,6 @@ enum class CapabilityType {
     STORAGE_CACHE_OPERATIONS,
     BRIGHTNESS_CONTROL,
     LOCATION,
-    WEATHER,
     ENVIRONMENTAL_CONTEXT,
     CLIMATE_BASELINE,
     AUDIO_ROUTING_FALLBACK,
@@ -165,31 +164,6 @@ data class LocationContextState(
     val lastUpdated: Long = 0L
 )
 
-enum class WeatherCondition {
-    CLEAR,
-    CLOUDY,
-    RAIN,
-    STORM,
-    SNOW,
-    EXTREME_HEAT,
-    EXTREME_COLD,
-    UNKNOWN
-}
-
-data class WeatherContextState(
-    val temperatureCelsius: Float? = null, // Ambient temperature in °C
-    val feelsLikeCelsius: Float? = null,
-    val humidityPercent: Int? = null,
-    val condition: WeatherCondition = WeatherCondition.UNKNOWN,
-    val conditionText: String? = null,
-    val isPrecipitating: Boolean? = null,
-    val windSpeedKmh: Float? = null,
-    val severeWeatherAlert: String? = null,
-    val weatherSource: String? = null,
-    val lastUpdated: Long = 0L,
-    val isAvailable: Boolean = false
-)
-
 enum class DeviceIdleState {
     ACTIVE,
     IDLE,
@@ -233,8 +207,7 @@ data class AdaptiveThermalContext(
     val temperatureDeviation: TemperatureDeviation = TemperatureDeviation.INSUFFICIENT_CONTEXT,
     val warningCategory: AdaptiveWarningCategory = AdaptiveWarningCategory.INSUFFICIENT_CONTEXT,
     val diagnosticMessage: String = "Environmental baseline calculating...",
-    val environmentalConfidence: Float = 0.0f, // 0.0 to 1.0
-    val isHotWeatherAttributed: Boolean = false
+    val environmentalConfidence: Float = 0.0f // 0.0 to 1.0
 )
 
 enum class FieldStatus {
@@ -327,7 +300,6 @@ data class NetraCentralState(
     val isCpuOptimizationNeeded: Boolean = false,
     // Geo-Climate Adaptive Environmental Context (Part 19)
     val locationContext: LocationContextState = LocationContextState(),
-    val weatherContext: WeatherContextState = WeatherContextState(),
     val deviceIdleState: DeviceIdleState = DeviceIdleState.INSUFFICIENT_DATA,
     val adaptiveThermalContext: AdaptiveThermalContext = AdaptiveThermalContext(),
     // AudioManager Audio Routing & Fallback Status

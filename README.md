@@ -30,7 +30,7 @@ Whenever a feature or architecture changes, update the app/store/site/Eco descri
 
 Jetpack Compose, Kotlin Coroutines/Flow and Room. Existing collectors feed `NetraCentralDataCenter`; the UI and feature policies consume canonical state/events. Completed full-charge summaries use private preferences. Local history does not imply the app has no network features.
 
-Weather, optional usage counting, feedback/crash reporting and update metadata have their own data paths and limits described in [privacy.html](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html) and SECURITY.md. Do not interpret this README as a new permission or diagnostic-upload grant. No token belongs in the APK or repository.
+Optional usage counting, feedback/crash reporting and update metadata have their own data paths and limits described in [privacy.html](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html) and SECURITY.md. Do not interpret this README as a new permission or diagnostic-upload grant. No token belongs in the APK or repository.
 
 ## Build and verification
 

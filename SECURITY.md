@@ -220,9 +220,11 @@ Two summary boxes on the app usage screen were always Unavailable because Androi
 
 The Status screen card said it was backed by Gemini AI, but release builds carry no key and the tips were always calculated on the phone. The cloud path is now switched off in code (a constant), so battery readings, battery history and typed questions can never be sent to Google AI (the Status "Battery check" and the "Battery History Insights" card), even if a key or Firebase setup is added to a build. The card is renamed "Battery check" with honest wording, and a few unproven claims in the tips (for example 3x faster wear, doubling cycle life) were replaced with cautious wording. No new permission, library or network address.
 
-## Weather lookup sends an approximate location (v2.1.11)
+## Weather lookup sends an approximate location (v2.1.11; weather card removed 1 Dec 2026)
 
 The weather card asks Open-Meteo for the current weather. It now sends the phone position rounded to 2 decimals (about 1 km) instead of the exact last-known position. Nothing else is sent. No new permission, library or network address.
+
+Update, 1 Dec 2026: the weather card and its Open-Meteo lookup have been removed from the app. No weather network request is made any more, and no location is sent for weather.
 
 ## Usage count is opt-in (v2.1.10)
 
@@ -404,7 +406,7 @@ This section describes what the current code does. It is updated with the app.
 - **Experimental ADB switch:** `WRITE_SECURE_SETTINGS` is declared in the manifest but is not granted by Android to normal apps. Only you can grant it, from a computer, with `adb shell pm grant com.aistudio.batterysentinel.ntra android.permission.WRITE_SECURE_SETTINGS`. Without that grant the switch does nothing. This path is experimental and has not been verified on real devices. Do not grant it unless you understand it, and you can revoke it with `adb shell pm revoke` using the same package and permission.
 
 ### Other permissions
-The manifest also declares `WRITE_SETTINGS` (Modify system settings), used only by the optional "Charging + screen off savings" to lower brightness while charging with the screen off; Android shows it as a switch that only you can turn on, and the app never grants it. It also declares internet and network state, notifications, boot completed, foreground service, battery-optimization request, approximate and precise location (weather and climate context), Bluetooth, vibration, and `REQUEST_INSTALL_PACKAGES` (for the in-app update flow; Android still asks you to approve every install). Report any permission you think is not needed.
+The manifest also declares `WRITE_SETTINGS` (Modify system settings), used only by the optional "Charging + screen off savings" to lower brightness while charging with the screen off; Android shows it as a switch that only you can turn on, and the app never grants it. It also declares internet and network state, notifications, boot completed, foreground service, battery-optimization request, approximate and precise location (country and region detection), Bluetooth, vibration, and `REQUEST_INSTALL_PACKAGES` (for the in-app update flow; Android still asks you to approve every install). Report any permission you think is not needed.
 
 ### Solar monitoring (planned, not enabled)
 No solar provider is enabled in the app today. Before any provider ships, these rules apply (see `docs/SOLAR_MONITORING_INTEGRATION_PLAN.md`):

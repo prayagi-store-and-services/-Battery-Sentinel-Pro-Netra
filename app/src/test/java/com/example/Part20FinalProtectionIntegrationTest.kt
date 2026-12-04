@@ -14,8 +14,6 @@ import com.example.model.EnvironmentalHeatDiagnosis
 import com.example.model.LocationContextState
 import com.example.model.NetraCentralEvent
 import com.example.model.NetraEventType
-import com.example.model.WeatherCondition
-import com.example.model.WeatherContextState
 import com.example.service.AnnouncementEngine
 import com.example.service.AnnouncementItem
 import com.example.service.AnnouncementPriority
@@ -298,24 +296,6 @@ class Part20FinalProtectionIntegrationTest {
         assertEquals(75, dataCenter.centralState.value.batteryLevel)
     }
 
-    // 13. Last-valid environmental retention
-    @Test
-    fun `test 13 Last-valid environmental context retained when weather update fails`() = runTest(testDispatcher) {
-        val validLoc = LocationContextState(countryCode = "IN", countryName = "India", regionName = "Maharashtra", locality = "Mumbai")
-        val validWeather = WeatherContextState(temperatureCelsius = 34.5f, condition = WeatherCondition.CLEAR, isAvailable = true)
-        dataCenter.updateLocationAndWeatherDirect(validLoc, validWeather)
-
-        assertEquals("IN", dataCenter.centralState.value.locationContext.countryCode)
-        assertEquals(34.5f, dataCenter.centralState.value.weatherContext.temperatureCelsius ?: 0f, 0.1f)
-
-        // Simulate failed empty weather update
-        val failedWeather = WeatherContextState(isAvailable = false)
-        dataCenter.updateLocationAndWeatherDirect(validLoc, failedWeather)
-
-        // Temperature must be retained
-        assertEquals(34.5f, dataCenter.centralState.value.weatherContext.temperatureCelsius ?: 0f, 0.1f)
-    }
-
     // 14. Bluetooth last-valid retention
     @Test
     fun `test 14 Bluetooth connected devices and battery retained across updates`() = runTest(testDispatcher) {
@@ -352,7 +332,7 @@ class Part20FinalProtectionIntegrationTest {
     @Test
     fun `test 16 ThermalCauseInvestigator handles missing ambient hardware sensor`() {
         val investigator = ThermalCauseInvestigator(context)
-        val result = investigator.diagnoseThermalCause(batteryTempCelsius = 42.0f, weatherAmbientTempCelsius = null)
+        val result = investigator.diagnoseThermalCause(batteryTempCelsius = 42.0f)
         assertEquals(EnvironmentalHeatDiagnosis.INSUFFICIENT_SENSOR_DATA, result.state)
     }
 
@@ -368,8 +348,7 @@ class Part20FinalProtectionIntegrationTest {
     fun `test 18 Hot weather baseline does not suppress 40C critical thermal safety`() = runTest(testDispatcher) {
         // High ambient 42°C in peak summer
         val validLoc = LocationContextState(countryCode = "IN", countryName = "India")
-        val validWeather = WeatherContextState(temperatureCelsius = 42.0f, condition = WeatherCondition.EXTREME_HEAT, isAvailable = true)
-        dataCenter.updateLocationAndWeatherDirect(validLoc, validWeather)
+        dataCenter.updateLocationDirect(validLoc)
 
         // Battery hits 41°C
         dataCenter.processRawInput(
