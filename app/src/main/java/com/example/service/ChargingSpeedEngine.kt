@@ -21,14 +21,18 @@ class ChargingSpeedEngine {
          * milliamps (2-20 A); as microamps it would be a 2-20 mA trickle. This is an OEM heuristic,
          * not a guaranteed unit detector. Everything else is treated as microamps.
          */
-        fun normalizeToMilliAmps(raw: Int, activeCurrentFlow: Boolean): Int {
+        fun normalizeToMilliAmps(raw: Int, activeCurrentFlow: Boolean, charging: Boolean = false): Int {
             val mag = abs(raw.toLong())
-            return if (activeCurrentFlow && mag in 2000L..19999L) raw else raw / 1000
+            // While the phone is confirmed charging, a microamp reading below 20 mA is not a real charge
+            // current, so 1..19999 is milliamps. This covers milliamp phones charging under 2 A, which
+            // the older 2000..19999 rule read as a 1 mA trickle.
+            val lowest = if (charging) 1L else 2000L
+            return if (activeCurrentFlow && mag in lowest..19999L) raw else raw / 1000
         }
     }
 
-    fun normalizeToMilliAmps(raw: Int, activeCurrentFlow: Boolean): Int =
-        ChargingSpeedEngine.normalizeToMilliAmps(raw, activeCurrentFlow)
+    fun normalizeToMilliAmps(raw: Int, activeCurrentFlow: Boolean, charging: Boolean = false): Int =
+        ChargingSpeedEngine.normalizeToMilliAmps(raw, activeCurrentFlow, charging)
 
     @Synchronized
     fun calculate(
