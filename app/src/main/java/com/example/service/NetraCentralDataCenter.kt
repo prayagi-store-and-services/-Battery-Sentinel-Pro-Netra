@@ -37,6 +37,7 @@ class NetraCentralDataCenter(
     private val bluetoothMutex = Mutex()
     private var lastBluetoothObservationSequence = 0L
     private val chargingSpeedEngine = ChargingSpeedEngine()
+    private val currentUnitLearner = CurrentUnitLearner()
     private val fullChargeObservation = FullChargeObservation()
     private var fullChargeSummaryStore: FullChargeSummaryStore? = null
     private val _fullChargeSummary = MutableStateFlow<FullChargeSummaryStore.Completed?>(null)
@@ -460,10 +461,12 @@ class NetraCentralDataCenter(
 
             // BATTERY_PROPERTY_CURRENT_NOW is specified in microamps; some devices report milliamps.
             val currentMa = if (currentMicroAmps != Int.MIN_VALUE) {
-                chargingSpeedEngine.normalizeToMilliAmps(
+                currentUnitLearner.observe(currentMicroAmps, voltage, energyCounterNwh, now)
+                currentUnitLearner.toMilliAmps(
                     currentMicroAmps,
                     status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                        status == BatteryManager.BATTERY_STATUS_DISCHARGING
+                        status == BatteryManager.BATTERY_STATUS_DISCHARGING,
+                    status == BatteryManager.BATTERY_STATUS_CHARGING
                 )
             } else null
 
