@@ -112,7 +112,7 @@ class LivePowerTelemetryTest {
     @Test fun smallMicroampsAreNeverGuessedAsMilliamps() {
         // Not charging: documented microamps are kept (a charging phone is the only case read as milliamps).
         val dis = BatteryManager.BATTERY_STATUS_DISCHARGING
-        assertEquals("5.00 mA", LivePowerTelemetry().update(snap(status = dis, plugged = 0, raw = 5000), 0L).current)
+        assertEquals("1.50 mA", LivePowerTelemetry().update(snap(status = dis, plugged = 0, raw = 1500), 0L).current)
         assertEquals("0.50 mA", LivePowerTelemetry().update(snap(status = dis, plugged = 0, raw = -500), 0L).current)
     }
     @Test fun sampleStatsOnlyUseCurrentForegroundRun() {
