@@ -178,7 +178,10 @@ class LivePowerTelemetry(
             // Android says microamps, but many phones report milliamps. The shared rule in ChargingSpeedEngine decides.
             val charging = s.status == BatteryManager.BATTERY_STATUS_CHARGING && s.plugged > 0
             val active = charging || s.status == BatteryManager.BATTERY_STATUS_DISCHARGING
-            val ma = ChargingSpeedEngine.normalizeToMilliAmps(raw, active, charging).toDouble()
+            val mag = abs(raw.toLong())
+            val lowest = if (charging) 1L else 2000L
+            // Same rule as ChargingSpeedEngine, kept in Double so small microamp readings keep their decimals.
+            val ma = if (active && mag in lowest..19999L) raw.toDouble() else raw.toDouble() / 1000.0
             return if (abs(ma) <= 30_000.0) ma else null
         }
 
