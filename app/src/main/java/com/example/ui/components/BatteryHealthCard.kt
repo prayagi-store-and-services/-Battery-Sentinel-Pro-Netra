@@ -25,8 +25,7 @@ import java.util.Locale
 internal data class BatteryHealthReading(
     val cycleCount: Int?,
     val designMah: Int?,
-    val fullChargeMah: Int?,
-    val fullChargeIsEstimate: Boolean
+    val fullChargeMah: Int?
 ) {
     val hasAnything get() = cycleCount != null || designMah != null || fullChargeMah != null
     val healthPct: Int? get() =
@@ -50,19 +49,9 @@ internal fun readBatteryHealth(c: Context): BatteryHealthReading {
     // Android 14 added a cycle count to the battery broadcast; older phones simply do not send it.
     val cycles = sticky?.getIntExtra("android.os.extra.CYCLE_COUNT", -1)?.takeIf { it > 0 }
     val design = readSysfsMah("charge_full_design")
-    var full = readSysfsMah("charge_full")
-    var estimate = false
-    if (full == null) {
-        // Estimate: the phone's charge counter (what is stored now) divided by the battery level.
-        val bm = c.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-        val counterUah = try { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER) ?: 0 } catch (_: Exception) { 0 }
-        val level = try { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 0 } catch (_: Exception) { 0 }
-        if (counterUah > 0 && level in 20..100) {
-            val est = (counterUah.toLong() * 100L / level / 1000L).toInt()
-            if (est in 500..30_000) { full = est; estimate = true }
-        }
-    }
-    return BatteryHealthReading(cycles, design, full, estimate)
+    // Only the value the phone itself reports. No estimate from the charge counter; Unavailable when absent.
+    val full = readSysfsMah("charge_full")
+    return BatteryHealthReading(cycles, design, full)
 }
 
 /** Battery health card. Hidden completely when the phone shares none of these values. */
@@ -74,12 +63,12 @@ fun BatteryHealthCard() {
     SentinelCard(title = "Battery Health", icon = Icons.Default.Favorite, dotState = DotState.CONNECTED, accentColor = NetraEmerald) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             r.healthPct?.let {
-                Text("$it% of original capacity" + if (r.fullChargeIsEstimate) " (estimated)" else "", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
+                Text("$it% of original capacity", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
             }
             r.designMah?.let { Text("Design capacity: $it mAh (reported by the phone)", fontSize = 13.sp) }
             r.fullChargeMah?.let {
                 Text(
-                    "Full-charge capacity: $it mAh (" + if (r.fullChargeIsEstimate) "estimated from the charge counter and level)" else "reported by the phone)",
+                    "Full-charge capacity: $it mAh (reported by the phone)",
                     fontSize = 13.sp
                 )
             }
