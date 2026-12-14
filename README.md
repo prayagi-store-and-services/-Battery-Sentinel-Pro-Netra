@@ -2,7 +2,7 @@
 
 Android battery monitoring, heat and charge-target alerts, consent-based power-saving tools, and observed charging history.
 
-Current public release (checked 16 Nov 2026): [v2.2.44](https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/releases/tag/v2.2.44). The scope section below was written for v2.2.22 and has not been re-verified line by line for later releases. [Website](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/) | [Privacy](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html)
+Current public release (checked 14 Dec 2026): [v2.2.48](https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/releases/tag/v2.2.48). The scope section below was written for v2.2.22 and has not been re-verified line by line for later releases. [Website](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/) | [Privacy](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html)
 
 ## Current protection and power-saving scope (v2.2.22)
 
@@ -36,6 +36,6 @@ Optional usage counting, feedback/crash reporting and update metadata have their
 
 `gradle :app:assembleDebug :app:testDebugUnitTest`
 
-The 2.2.22 CI suite ran 776 tests with no failures/errors/skips. Automated policy tests and Compose fixture renders are not physical-phone acceptance, OEM drain measurements or proof of cooling. Low resource use and bounded latency are goals, not verified device-wide guarantees. Android/OEM background limits apply.
+The 2.2.22 CI suite ran 776 tests with no failures/errors/skips (historical figure for v2.2.22; the count has not been re-measured for later releases). Automated policy tests and Compose fixture renders are not physical-phone acceptance, OEM drain measurements or proof of cooling. Low resource use and bounded latency are goals, not verified device-wide guarantees. Android/OEM background limits apply.
 
 Use reviewable branches and PRs, not direct main pushes. Merge only after green checks at the exact reviewed head. Before publication, compare the signed APK's package/version, signer, manifest and contents with the reviewed source and prior public baseline. SECURITY.md, What's new, changelog and published descriptions must agree. Keep unfinished roadmap items visible.
