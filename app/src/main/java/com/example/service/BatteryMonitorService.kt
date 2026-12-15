@@ -701,7 +701,15 @@ class BatteryMonitorService : Service() {
             .addAction(R.drawable.ic_launcher_foreground, "View Health", pendingOpenApp)
             .build()
 
-        notificationManager.notify(NOTIFICATION_ALARM_ID, notification)
+        // Android 13+ can deny notifications, and the Alerts channel can be muted. The post is
+        // still attempted (the system is the only authority on delivery), and the result is
+        // recorded so the in-app status card can say plainly when the alert cannot reach the user.
+        try {
+            notificationManager.notify(NOTIFICATION_ALARM_ID, notification)
+            TargetAlert.lastDeliveryBlocked = TargetAlert.notificationsBlocked(this)
+        } catch (_: SecurityException) {
+            TargetAlert.lastDeliveryBlocked = true
+        }
     }
 
     private fun sendOverheatNotification(temp: Float) {

@@ -23,10 +23,41 @@ object TargetAlert {
         lastFiredAtMs = nowMs; lastFiredLevel = level; lastFiredTarget = target
     }
 
-    fun statusText(enabled: Boolean, target: Int, firedAtMs: Long, firedLevel: Int, firedTarget: Int, timeText: String): String {
+    /** Set when an alert was due but Android would not show it, so the app can say so instead of failing silently. */
+    @Volatile var lastDeliveryBlocked: Boolean = false
+
+    /**
+     * True when Android will not show this app's alerts: notifications switched off for the app,
+     * the Android 13+ notification permission not granted, or the Alerts channel muted.
+     */
+    fun notificationsBlocked(c: Context): Boolean {
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!nm.areNotificationsEnabled()) return true
+        if (Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) return true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ch = nm.getNotificationChannel(BatteryMonitorService.CHANNEL_ALERTS_ID)
+            if (ch != null && ch.importance == NotificationManager.IMPORTANCE_NONE) return true
+        }
+        return false
+    }
+
+    fun statusText(
+        enabled: Boolean,
+        target: Int,
+        firedAtMs: Long,
+        firedLevel: Int,
+        firedTarget: Int,
+        timeText: String,
+        notificationsBlocked: Boolean = false
+    ): String {
         if (!enabled) return "Target alert is switched off."
-        val armed = "Target alert is armed at $target%. It fires when the battery reaches $target% with the charger connected."
-        return if (firedAtMs > 0L) "$armed Last fired: $timeText at $firedLevel% (target $firedTarget%), since the app last started." else armed
+        val limit = "This app can alert you but cannot stop charging; Android gives no app that control."
+        val armed = "Target alert is armed at $target%. It fires when the battery reaches $target% with the charger connected. $limit"
+        val base = if (firedAtMs > 0L) "$armed Last fired: $timeText at $firedLevel% (target $firedTarget%), since the app last started." else armed
+        if (!notificationsBlocked) return base
+        return "$base Notifications are off for this app, so this alert cannot reach you until they are turned on in Android settings."
     }
 
     /** Sends a test notification and a test voice line. Returns what really happened, in plain words. */
