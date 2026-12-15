@@ -126,7 +126,7 @@ fun SettingsScreen(
         item { com.example.ui.components.BsPermissionsCard() }
         item { com.example.stats.UsageCountCard() }
 
-        // 1. Charging Target Cutoff (80%, 85%, 90%, 95%, 100%)
+        // 1. Charge target alert (80%, 85%, 90%, 95%, 100%). Alert only: no app can stop charging.
         item {
             SentinelCard(
                 title = "Charging Target & Unplug Alarm",
@@ -138,6 +138,13 @@ fun SettingsScreen(
                     text = "Select SoC threshold for health alarm (80% recommended by battery electrochemistry):",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(
+                    text = com.example.service.TargetAlert.LIMITATION_TEXT,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))

@@ -585,7 +585,14 @@ fun StatusScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "80% Target Unplug Alarm", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = "80% Target Unplug Alarm", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = com.example.service.TargetAlert.LIMITATION_TEXT,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Switch(
                     checked = settings.unplugAlarmEnabled,
                     onCheckedChange = { viewModel.setUnplugAlarmEnabled(it) },

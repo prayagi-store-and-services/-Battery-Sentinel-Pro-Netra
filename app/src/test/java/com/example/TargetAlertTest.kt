@@ -31,4 +31,10 @@ class TargetAlertTest {
     @Test fun switchedOffStatusStaysExactEvenWhenNotificationsAreBlocked() {
         assertEquals("Target alert is switched off.", TargetAlert.statusText(false, 80, 0L, -1, -1, "", notificationsBlocked = true))
     }
+
+    @Test fun limitationTextIsSharedAndSaysTheAppCannotStopCharging() {
+        assertTrue(TargetAlert.LIMITATION_TEXT.contains("cannot stop charging"))
+        assertTrue(TargetAlert.LIMITATION_TEXT.contains("Android gives no app that control"))
+        assertTrue(TargetAlert.statusText(true, 80, 0L, -1, -1, "").contains(TargetAlert.LIMITATION_TEXT))
+    }
 }

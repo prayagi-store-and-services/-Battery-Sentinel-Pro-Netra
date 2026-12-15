@@ -23,6 +23,9 @@ object TargetAlert {
         lastFiredAtMs = nowMs; lastFiredLevel = level; lastFiredTarget = target
     }
 
+    /** The plain limit statement shown wherever the charge target is set or explained. */
+    const val LIMITATION_TEXT = "This app can alert you but cannot stop charging. Android gives no app that control."
+
     /** Set when an alert was due but Android would not show it, so the app can say so instead of failing silently. */
     @Volatile var lastDeliveryBlocked: Boolean = false
 
@@ -53,8 +56,7 @@ object TargetAlert {
         notificationsBlocked: Boolean = false
     ): String {
         if (!enabled) return "Target alert is switched off."
-        val limit = "This app can alert you but cannot stop charging; Android gives no app that control."
-        val armed = "Target alert is armed at $target%. It fires when the battery reaches $target% with the charger connected. $limit"
+        val armed = "Target alert is armed at $target%. It fires when the battery reaches $target% with the charger connected. $LIMITATION_TEXT"
         val base = if (firedAtMs > 0L) "$armed Last fired: $timeText at $firedLevel% (target $firedTarget%), since the app last started." else armed
         if (!notificationsBlocked) return base
         return "$base Notifications are off for this app, so this alert cannot reach you until they are turned on in Android settings."
