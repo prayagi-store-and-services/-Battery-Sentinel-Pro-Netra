@@ -28,7 +28,8 @@ fun TargetAlertStatusCard() {
     var result by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); tick++ } }
     val time = if (TargetAlert.lastFiredAtMs > 0L) java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(TargetAlert.lastFiredAtMs)) else ""
-    val text = TargetAlert.statusText(settings.unplugAlarmEnabled, settings.chargeTargetPercent, TargetAlert.lastFiredAtMs, TargetAlert.lastFiredLevel, TargetAlert.lastFiredTarget, time)
+    val blocked = TargetAlert.notificationsBlocked(c) || TargetAlert.lastDeliveryBlocked
+    val text = TargetAlert.statusText(settings.unplugAlarmEnabled, settings.chargeTargetPercent, TargetAlert.lastFiredAtMs, TargetAlert.lastFiredLevel, TargetAlert.lastFiredTarget, time, blocked)
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(text = text + if (tick < 0) "" else "", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onClick = { result = TargetAlert.sendTest(c) }, modifier = Modifier.padding(top = 8.dp)) { Text("Test alert") }

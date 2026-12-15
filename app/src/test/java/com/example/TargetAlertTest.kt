@@ -16,4 +16,19 @@ class TargetAlertTest {
     @Test fun statusOff() = assertEquals("Target alert is switched off.", TargetAlert.statusText(false, 80, 0L, -1, -1, ""))
     @Test fun statusArmed() { val s = TargetAlert.statusText(true, 85, 0L, -1, -1, ""); assertTrue(s.contains("armed at 85%")); assertFalse(s.contains("Last fired")) }
     @Test fun statusFired() { val s = TargetAlert.statusText(true, 85, 5L, 86, 85, "10:42"); assertTrue(s.contains("Last fired: 10:42 at 86% (target 85%)")) }
+
+    @Test fun armedStatusSaysTheAppCannotStopCharging() {
+        val s = TargetAlert.statusText(true, 80, 0L, -1, -1, "")
+        assertTrue(s.contains("cannot stop charging"))
+    }
+    @Test fun blockedNotificationsAreStatedInsteadOfFailingSilently() {
+        val quiet = TargetAlert.statusText(true, 80, 5L, 80, 80, "10:42", notificationsBlocked = false)
+        val blocked = TargetAlert.statusText(true, 80, 5L, 80, 80, "10:42", notificationsBlocked = true)
+        assertFalse(quiet.contains("Notifications are off"))
+        assertTrue(blocked.contains("Notifications are off for this app"))
+        assertTrue(blocked.contains("Last fired: 10:42"))
+    }
+    @Test fun switchedOffStatusStaysExactEvenWhenNotificationsAreBlocked() {
+        assertEquals("Target alert is switched off.", TargetAlert.statusText(false, 80, 0L, -1, -1, "", notificationsBlocked = true))
+    }
 }
