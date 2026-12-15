@@ -8,13 +8,21 @@ data class SpeedEngineResult(
     val consumptionPowerWatts: Float?,
     val speedCategory: CanonicalChargingSpeed,
     val announcementCategory: CanonicalChargingSpeed,
-    val estimatedStoredEnergyRateWatts: Float? = null
+    val estimatedStoredEnergyRateWatts: Float? = null,
+    /** True when the counter-derived rate was rejected as implausible against the electrical reading. */
+    val counterRateRejected: Boolean = false
 )
 
 class ChargingSpeedEngine {
     private val energyPolicy = EnergyCounterSpeedPolicy()
 
     companion object {
+        /** Below this electrical reading the cross-check is too noisy to judge the counter rate. */
+        const val MIN_ELECTRICAL_WATTS_FOR_CHECK = 2.0f
+
+        /** A counter rate under one tenth of the electrical rate cannot be the same charge rate. */
+        const val MIN_COUNTER_TO_ELECTRICAL_RATIO = 0.1
+
         /**
          * BATTERY_PROPERTY_CURRENT_NOW is specified in microamps, but some devices report milliamps.
          * During active charging or discharging, a magnitude of 2000..19999 is treated as
@@ -60,7 +68,17 @@ class ChargingSpeedEngine {
 
         val energyReading = energyPolicy.observe(isCharging == true && !isFull,
             energyCounterNwh, observedAtElapsedMillis)
-        val speedCategory = when (energyReading.speed) {
+        // The counter-derived rate is the only speed source, but an OEM can report ENERGY_COUNTER
+        // in the wrong unit (for example microwatt-hours instead of nanowatt-hours) or with a
+        // resolution too coarse for a 10-second window. Such a reading is off by orders of
+        // magnitude from the battery-side voltage x current measurement on the same sample, so
+        // it must not be published as a real "Slow" classification. Reject it instead; the
+        // electrical measurement stays a power reading and is still not used as a speed source.
+        val counterRejected = energyReading.watts != null && observedPowerWatts != null &&
+            observedPowerWatts >= MIN_ELECTRICAL_WATTS_FOR_CHECK &&
+            energyReading.watts < observedPowerWatts * MIN_COUNTER_TO_ELECTRICAL_RATIO
+
+        val speedCategory = if (counterRejected) CanonicalChargingSpeed.UNAVAILABLE else when (energyReading.speed) {
             EnergySpeed.SLOW -> CanonicalChargingSpeed.SLOW
             EnergySpeed.NORMAL -> CanonicalChargingSpeed.NORMAL
             EnergySpeed.FAST -> CanonicalChargingSpeed.FAST
@@ -75,7 +93,8 @@ class ChargingSpeedEngine {
             consumptionPowerWatts = consumptionWatts,
             speedCategory = speedCategory,
             announcementCategory = speedCategory,
-            estimatedStoredEnergyRateWatts = energyReading.watts?.toFloat()
+            estimatedStoredEnergyRateWatts = energyReading.watts?.toFloat().takeUnless { counterRejected },
+            counterRateRejected = counterRejected
         )
     }
 }

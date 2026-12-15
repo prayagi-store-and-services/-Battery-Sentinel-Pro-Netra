@@ -90,4 +90,46 @@ class ChargingSpeedEngineTest {
         // No ENERGY_COUNTER observations were supplied; electrical power is not a speed fallback.
         assertEquals(CanonicalChargingSpeed.UNAVAILABLE, engine.calculate(true, 4000, engine.normalizeToMilliAmps(-3000, true)).speedCategory)
     }
+
+    /** Feeds one counter observation per second for 20 s plus a final sample, as the policy needs. */
+    private fun feedCounter(engine: ChargingSpeedEngine, stepPerSecondNwh: Long, voltageMv: Int, currentMa: Int): com.example.service.SpeedEngineResult {
+        var result = engine.calculate(true, voltageMv, currentMa, energyCounterNwh = 1_000_000_000L, observedAtElapsedMillis = 0L)
+        for (second in 1L..22L) {
+            result = engine.calculate(
+                true, voltageMv, currentMa,
+                energyCounterNwh = 1_000_000_000L + second * stepPerSecondNwh,
+                observedAtElapsedMillis = second * 1000L
+            )
+        }
+        return result
+    }
+
+    @Test
+    fun counterRateFarBelowTheElectricalReadingIsRejectedInsteadOfLabelledSlow() {
+        // An OEM counter in the wrong unit (or too coarse for a 10 s window) reports about 0.9 W
+        // while the battery-side measurement on the same sample is 12 W. That is not a real slow
+        // charge, so the classification must stay unavailable rather than claim Slow.
+        val result = feedCounter(engine, stepPerSecondNwh = 250_000L, voltageMv = 4_000, currentMa = 3_000)
+        assertEquals(12.0f, result.rawPowerWatts!!, 0.001f)
+        assertTrue(result.counterRateRejected)
+        assertEquals(CanonicalChargingSpeed.UNAVAILABLE, result.speedCategory)
+        assertEquals(CanonicalChargingSpeed.UNAVAILABLE, result.announcementCategory)
+        assertNull(result.estimatedStoredEnergyRateWatts)
+    }
+
+    @Test
+    fun counterRateConsistentWithTheElectricalReadingKeepsItsOwnCategory() {
+        // 2.5 mWh/s is 9 W, against a 12 W battery-side reading: plausible, so it stays Normal.
+        val result = feedCounter(engine, stepPerSecondNwh = 2_500_000L, voltageMv = 4_000, currentMa = 3_000)
+        assertFalse(result.counterRateRejected)
+        assertEquals(CanonicalChargingSpeed.NORMAL, result.speedCategory)
+        assertEquals(9.0f, result.estimatedStoredEnergyRateWatts!!, 0.001f)
+    }
+
+    @Test
+    fun lowElectricalReadingDoesNotTriggerTheCrossCheck() {
+        // 4 V x 250 mA = 1 W is too small to judge the counter rate, so nothing is rejected.
+        val result = feedCounter(engine, stepPerSecondNwh = 250_000L, voltageMv = 4_000, currentMa = 250)
+        assertFalse(result.counterRateRejected)
+    }
 }
