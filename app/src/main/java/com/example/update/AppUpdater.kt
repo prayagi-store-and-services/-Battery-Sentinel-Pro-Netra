@@ -49,21 +49,34 @@ object AppUpdater {
         return out.toByteArray()
     }
     private const val CACHE_MS=6*60*60*1000L
+    /** A failed attempt is retried soon; only verified metadata is cached for six hours. */
+    internal const val FAILURE_BACKOFF_MS=15*60*1000L
     private val metadataLock=Any()
-    /** Share launch/settings checks for six hours, including failed-attempt backoff. */
+    /**
+     * Verified metadata is shared across launch and settings checks for six hours.
+     * A failed attempt only backs off briefly: one offline launch, or one GitHub
+     * rate-limited reply, must not silence update checks for the rest of the day.
+     */
     internal fun cachedNewer(context:Context, installed:Long, now:Long, force:Boolean=false, fetch:()->String):Newer? = synchronized(metadataLock) {
         val p=context.getSharedPreferences("eco_version_metadata",Context.MODE_PRIVATE)
-        val attempted=p.getLong("attempted",0)
         val json=p.getString("json",null)
         val successful=p.getLong("successful",0)
-        if(!force && attempted>0 && now>=attempted && now-attempted<CACHE_MS) {
+        val failed=p.getLong("failed",0)
+        if(!force) {
             if(json!=null && successful>0 && now>=successful && now-successful<CACHE_MS) return@synchronized parseNewer(json,installed)
-            throw java.io.IOException("Version check temporarily unavailable; retry later")
+            if(failed>0 && now>=failed && now-failed<FAILURE_BACKOFF_MS)
+                throw java.io.IOException("Version check temporarily unavailable; retry later")
         }
         p.edit().putLong("attempted",now).commit()
-        val fresh=fetch()
-        parseNewer(fresh,0) // Validate before saving; artifact fields are never used.
-        p.edit().putString("json",fresh).putLong("successful",now).commit()
+        val fresh=try {
+            val body=fetch()
+            parseNewer(body,0) // Validate before saving; artifact fields are never used.
+            body
+        } catch(e:Exception) {
+            p.edit().putLong("failed",now).commit()
+            throw e
+        }
+        p.edit().putString("json",fresh).putLong("successful",now).putLong("failed",0).commit()
         parseNewer(fresh,installed)
     }
     // Fixed HTTPS API endpoint. Hosting redirects are allowed; no redirect-host allowlist is claimed.
