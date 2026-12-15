@@ -701,16 +701,12 @@ class BatteryMonitorService : Service() {
             .addAction(R.drawable.ic_launcher_foreground, "View Health", pendingOpenApp)
             .build()
 
-        // Android 13+ can deny notifications, and the Alerts channel can be muted. Without this
-        // check the target alert would be dropped silently and the user would only see that
-        // nothing happened. Record it so the in-app status card can say so plainly.
-        if (TargetAlert.notificationsBlocked(this)) {
-            TargetAlert.lastDeliveryBlocked = true
-            return
-        }
+        // Android 13+ can deny notifications, and the Alerts channel can be muted. The post is
+        // still attempted (the system is the only authority on delivery), and the result is
+        // recorded so the in-app status card can say plainly when the alert cannot reach the user.
         try {
             notificationManager.notify(NOTIFICATION_ALARM_ID, notification)
-            TargetAlert.lastDeliveryBlocked = false
+            TargetAlert.lastDeliveryBlocked = TargetAlert.notificationsBlocked(this)
         } catch (_: SecurityException) {
             TargetAlert.lastDeliveryBlocked = true
         }
