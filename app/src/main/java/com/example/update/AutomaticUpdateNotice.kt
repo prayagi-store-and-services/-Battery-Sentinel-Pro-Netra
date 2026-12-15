@@ -17,17 +17,23 @@ object AutomaticUpdateNotice {
     private const val CHANNEL = "eco_metadata_notice"
     private const val ID = 7435
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    /** A failed check retries in minutes; only a successful check waits the full interval. */
+    internal const val RETRY_MS = 15L * 60 * 1000
     internal fun due(now: Long, last: Long): Boolean = last == 0L || now < last || now - last >= INTERVAL_MS
+    internal fun dueAfter(now: Long, last: Long, intervalMs: Long): Boolean = last == 0L || now < last || now - last >= intervalMs
     @Synchronized fun check(c: Context): AppUpdater.Newer? {
         val p = prefs(c)
         val now = System.currentTimeMillis()
-        if (due(now, p.getLong("attempt", 0))) {
+        val interval = if (p.getLong("failed", 0) > 0) RETRY_MS else INTERVAL_MS
+        if (dueAfter(now, p.getLong("attempt", 0), interval)) {
             // Persist before networking: even failures do not create a tight retry loop.
             p.edit().putLong("attempt", now).commit()
             try {
                 val result = AppUpdater.newer(c)
-                p.edit().putLong("code", result?.code ?: 0).putString("name", result?.name ?: "").apply()
-            } catch (_: Exception) { /* Keep last verified metadata; never claim current version on error. */ }
+                p.edit().putLong("code", result?.code ?: 0).putString("name", result?.name ?: "").putLong("failed", 0).apply()
+            } catch (_: Exception) { /* Keep last verified metadata; never claim current version on error. */
+                p.edit().putLong("failed", now).apply()
+            }
         }
         val code = p.getLong("code", 0)
         val name = p.getString("name", "").orEmpty()

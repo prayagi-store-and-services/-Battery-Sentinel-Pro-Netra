@@ -69,4 +69,37 @@ class AutomaticUpdateNoticeTest {
   seed(c)
   assertNotNull(AutomaticUpdateNotice.check(c))
  }
+
+ @Test fun failedMetadataAttemptRetriesInFifteenMinutesNotSixHours(){
+  val c=RuntimeEnvironment.getApplication()
+  c.getSharedPreferences("eco_version_metadata",0).edit().clear().commit()
+  var calls=0
+  val t0=1_000_000_000L
+  val offline:()->String={ calls++; throw java.io.IOException("offline") }
+  try{ com.example.update.AppUpdater.cachedNewer(c,1L,t0,false,offline) }catch(_:Exception){}
+  assertEquals(1,calls)
+  // Inside the backoff: no second network attempt.
+  try{ com.example.update.AppUpdater.cachedNewer(c,1L,t0+60_000L,false,offline) }catch(_:Exception){}
+  assertEquals(1,calls)
+  // Fifteen minutes later the check is allowed to try again instead of waiting six hours.
+  try{ com.example.update.AppUpdater.cachedNewer(c,1L,t0+16*60_000L,false,offline) }catch(_:Exception){}
+  assertEquals(2,calls)
+ }
+ @Test fun verifiedMetadataIsStillReusedForSixHours(){
+  val c=RuntimeEnvironment.getApplication()
+  c.getSharedPreferences("eco_version_metadata",0).edit().clear().commit()
+  var calls=0
+  val json="{\"tag_name\":\"v9.9\",\"body\":\"versionCode: 9999\"}"
+  val online:()->String={ calls++; json }
+  val t0=1_000_000_000L
+  assertEquals(9999L, com.example.update.AppUpdater.cachedNewer(c,1L,t0,false,online)!!.code)
+  assertEquals(9999L, com.example.update.AppUpdater.cachedNewer(c,1L,t0+6*3600_000L-1,false,online)!!.code)
+  assertEquals(1,calls)
+ }
+ @Test fun noticeRetryIntervalIsFifteenMinutesAfterAFailure(){
+  val now=10_000_000L
+  assertFalse(AutomaticUpdateNotice.dueAfter(now,now-5*60_000L,AutomaticUpdateNotice.RETRY_MS))
+  assertTrue(AutomaticUpdateNotice.dueAfter(now,now-16*60_000L,AutomaticUpdateNotice.RETRY_MS))
+  assertEquals(15L*60*1000, AutomaticUpdateNotice.RETRY_MS)
+ }
 }
