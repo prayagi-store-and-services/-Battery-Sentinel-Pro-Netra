@@ -2,7 +2,7 @@
 
 Android battery monitoring, heat and charge-target alerts, consent-based power-saving tools, and observed charging history.
 
-Current public release (checked 16 Nov 2026): [v2.2.44](https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/releases/tag/v2.2.44). The scope section below was written for v2.2.22 and has not been re-verified line by line for later releases. [Website](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/) | [Privacy](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html)
+Current public release (checked 21 Dec 2026): [v2.2.48](https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/releases/tag/v2.2.48). The scope section below was written for v2.2.22 and has not been re-verified line by line for later releases. [Website](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/) | [Privacy](https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/privacy.html)
 
 ## Current protection and power-saving scope (v2.2.22)
 
