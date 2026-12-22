@@ -3,6 +3,7 @@ name: Signed test APK (not a release)
   workflow_dispatch: {}
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: netra-test-apk
 jobs:
@@ -10,8 +11,17 @@ jobs:
     name: Build signed test APK from main
     runs-on: ubuntu-latest
     steps:
-    - name: Require main
-      run: test "${GITHUB_REF}" = "refs/heads/main"
+    - name: Require main or an open same-repo PR branch
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        if [ "${GITHUB_REF}" = "refs/heads/main" ]; then exit 0; fi
+        BRANCH="${GITHUB_REF#refs/heads/}"
+        case "${GITHUB_REF}" in refs/heads/*) ;; *) echo "branch refs only"; exit 1;; esac
+        N=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq 'map(select(.head.repo.full_name == "'"${GITHUB_REPOSITORY}"'" and .head.sha == "'"${GITHUB_SHA}"'" and .base.ref == "main")) | length')
+        test "$N" -ge 1 || { echo "no open same-repo PR at this exact commit"; exit 1; }
+        echo "Test build of PR branch ${BRANCH} at ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
     - uses: actions/checkout@v4
       with:
         ref: ${{ github.sha }}
@@ -53,7 +63,7 @@ jobs:
         "$AAPT2" dump badging "$APK" | grep -E "^package:" | tee /tmp/badging.txt
         cp "$APK" netra-test-${GITHUB_SHA::7}.apk
         sha256sum netra-test-${GITHUB_SHA::7}.apk | tee netra-test-sha256.txt
-        echo "Built from commit $GITHUB_SHA" | tee -a netra-test-sha256.txt
+        echo "Built from commit $GITHUB_SHA ref $GITHUB_REF" | tee -a netra-test-sha256.txt
     - uses: actions/upload-artifact@v4
       with:
         name: netra-test-apk
