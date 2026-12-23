@@ -4,6 +4,17 @@ All user-facing release notes are maintained here. The guarded release workflow 
 
 ## [Unreleased]
 
+### Fixed
+- Charge target alert: the place where the target is set and the status card now state plainly that the app can alert but cannot stop charging, because Android gives no app that control. The target stays an alert, never a cutoff.
+- Charge target alert: when Android will not show the alert (notifications off for the app, the notification permission not granted, or the Alerts channel muted), the status card now says so instead of leaving the alert to fail silently.
+- Charging speed: when the battery energy counter reports a rate implausibly far below the voltage x current reading on the same sample (a counter in the wrong unit, or too coarse to read in the window), the rate is treated as unavailable instead of being published as a real Slow classification.
+- Update check: a failed check now retries after 15 minutes instead of waiting six hours, so one offline launch or one rate-limited reply no longer hides a new version for the rest of the day. Verified metadata is still shared for six hours.
+
+### Verification limits
+- Automated CI evidence plus the owner's on-phone test-APK check of this same code before publication. Physical heat, drain and on-device behavior are verified only through that check, not claimed beyond it. No power saving, cooling or charging hardware-control claim. Keep Play Protect ON.
+
+## [2.2.48] - 2026-12-04
+
 ### Removed
 - Weather Guardian is removed. The weather card, its Open-Meteo lookup and the ambient-sensor listener it used are gone, so the app makes no weather network request and sends no location for weather.
 
