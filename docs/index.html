@@ -1,4 +1,4 @@
-png"><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head><script src="counter.js"></script>
 <script src="https://prayagi-store-and-services.github.io/netra-eco/geoblock.js"></script>
@@ -86,6 +86,7 @@ h2{display:flex;align-items:center;gap:10px}h2:before{content:"";width:5px;heigh
 .phone .gauge{border-top-color:var(--accent);border-right-color:var(--accent2)}
 .shots img{border-color:#2d5a8a}
 section{border-top:1px solid var(--line)}
+#apk-detail code,#apk-sha{word-break:break-all;font-size:.95em}
 </style>
 </head>
 <body>
@@ -169,6 +170,8 @@ section{border-top:1px solid var(--line)}
 <h2>Download</h2>
 <p class="sub">The button always points to the newest release. No page edits needed when a new version comes out.</p>
 <p><a class="btn" href="https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/releases/latest/download/app-release.apk">Download latest APK</a></p>
+<p class="sub" id="apk-detail">Latest APK: v2.2.49 &middot; 17,770,772 bytes (16.9 MB) &middot; Android 7.0 or newer<br>SHA-256: <code id="apk-sha">0aad056e516252d33fc6658e442891893f855bfca911e6e4704d0be03f319f49</code></p>
+<p class="sub">Check the file you downloaded: its SHA-256 must match the value above. On a computer run <code>sha256sum BSPN-v2.2.49.apk</code> (Linux) or <code>certutil -hashfile BSPN-v2.2.49.apk SHA256</code> (Windows). The value is read from the project's release file, so it follows every new release. If that read fails, the published values above stay.</p>
 <ol>
 <li>Download the APK on your Android phone.</li>
 <li>Open it and allow installing from this source when Android asks.</li>
@@ -373,5 +376,6 @@ document.querySelectorAll("form.fb").forEach(function(f){f.addEventListener("sub
 <script src="https://prayagi-store-and-services.github.io/netra-eco/eco-promo.js"></script>
 <script src="https://prayagi-store-and-services.github.io/netra-eco/downloads.js" data-repo="prayagi-store-and-services/-Battery-Sentinel-Pro-Netra" data-name="Netra Battery Sentinel Pro" data-mode="fab"></script>
 <script>(function(){if(Date.now()<new Date(2026,9,11,0,0,0).getTime())return;var s=document.documentElement.style;[["--bg","#0f0b1e"],["--card","#171230"],["--card2","#211b40"],["--line","#3b3366"],["--text","#ede7f6"],["--mute","#cfc5e8"],["--accent","#ffb74d"]].forEach(function(p){s.setProperty(p[0],p[1])})})();</script>
-<script src="analytics.js?v=20261103-privacyfix" defer></script></body>
+<script src="analytics.js?v=20261103-privacyfix" defer></script><script src="apk-detail.js" defer></script>
+</body>
 </html>
