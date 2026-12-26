@@ -361,12 +361,29 @@ function loadFeedback(){var box=document.getElementById("flist");Promise.all([fs
  box.innerHTML=items.map(function(i){var mine=reps.filter(function(p){return p.itemId===i.id});return "<div class='rv'><div class='top'><b>"+esc(i.kind)+"</b><span class='dv'>"+esc(i.device||"")+" &middot; "+fmt(i.createdAt)+"</span></div><p>"+esc(i.message)+"</p></div>"+replyHtml(mine)}).join("")}).catch(function(){box.innerHTML="<div class='sub'>Suggestions and complaints are unavailable right now.</div>"})}
 loadFeedback();
 loadRatings();
-document.querySelectorAll("form.fb").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var m=f.querySelector(".msg"),kind=f.getAttribute("data-kind");
+/* Upload guard: the real type is read from the file's own bytes, and the
+   attachment travels under a fresh random name, never the name typed on the
+   device. A photo or video is the only thing these two forms accept. */
+function readHead(file){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(new Uint8Array(fr.result))};fr.onerror=function(){res(new Uint8Array(0))};fr.readAsArrayBuffer(file.slice(0,64))})}
+function sniffKind(b){if(!b||b.length<4)return"";var s=function(i,n){var o="";for(var k=0;k<n;k++)o+=String.fromCharCode(b[i+k]||0);return o};
+ if(b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)return"jpeg";
+ if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return"png";
+ if(s(0,4)==="GIF8")return"gif";
+ if(s(0,4)==="RIFF"&&s(8,4)==="WEBP")return"webp";
+ if(s(4,4)==="ftyp"){var br=s(8,4);if(/^(heic|heix|hevc|hevx|mif1|msf1|avif)$/.test(br))return"image";if(/^(isom|iso2|mp41|mp42|M4V |qt  |dash|mmp4)$/.test(br))return"video"}
+ if(b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3)return"video";
+ if(s(0,4)==="OggS")return"video";
+ return""}
+function safeAttName(kind){var ext={jpeg:"jpg",png:"png",gif:"gif",webp:"webp",image:"heic",video:"mp4"}[kind]||"bin";var d=new Date(),p=function(n){return(n<10?"0":"")+n},r="";for(var i=0;i<6;i++)r+="0123456789abcdef"[Math.floor(Math.random()*16)];return"feedback-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"-"+r+"."+ext}
+document.querySelectorAll("form.fb").forEach(function(f){f.addEventListener("submit",async function(e){e.preventDefault();var m=f.querySelector(".msg"),kind=f.getAttribute("data-kind");
  var pick=f.querySelector("[data-pick]"),dev=pick?readPick(pick):"";
  if(pick&&pick.getAttribute("data-required")&&!dev){m.textContent="Please choose your phone first.";return}
- var fi=f.querySelector("input[type=file]");if(fi&&fi.files[0]&&fi.files[0].size>2*1048576){m.textContent="That file is over 2 MB. Please pick a smaller one.";return}
+ var fi=f.querySelector("input[type=file]"),safe=null;
+ if(fi&&fi.files[0]){var att=fi.files[0];if(att.size>2*1048576){m.textContent="That file is over 2 MB. Please pick a smaller one.";return}
+  var realKind=sniffKind(await readHead(att));if(!realKind){m.textContent="That file is not really a photo or a video. Please pick another one.";return}
+  safe=new File([att],safeAttName(realKind),{type:att.type||"application/octet-stream"})}
  if(kind==="Rating"){var md=f.querySelector("input[name=mode]:checked").value;if(md==="name"&&!f.querySelector("#rname").value.trim()){m.textContent="Please type a name, or choose Anonymous.";return}if(localStorage.getItem("netra_rated")){m.textContent="This browser has already sent a rating. Thank you!";return}}
- var fd=new FormData(f);fd.delete("mode");fd.set("_subject","[Netra] "+kind);fd.set("_template","table");fd.set("_captcha","false");if(dev)fd.set("device",dev);
+ var fd=new FormData(f);fd.delete("mode");if(safe){fd.delete("attachment");fd.append("attachment",safe,safe.name)}fd.set("_subject","[Netra] "+kind);fd.set("_template","table");fd.set("_captcha","false");if(dev)fd.set("device",dev);
  m.textContent="Sending...";
  var pub=Promise.resolve();
  if(kind==="Rating"){pub=publishRating(f,dev).catch(function(){return "fail"})}else{pub=publishFeedback(f,kind,dev).catch(function(){return "fail"})}
