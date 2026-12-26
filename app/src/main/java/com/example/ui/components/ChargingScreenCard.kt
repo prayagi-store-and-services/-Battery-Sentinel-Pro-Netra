@@ -269,8 +269,7 @@ fun ChargingScreenContent(onClose: () -> Unit, keepScreenOn: Boolean = true, pre
                     canonical.fieldStates.levelStatus == com.example.model.FieldStatus.LIVE &&
                     canonical.fieldStates.tempStatus == com.example.model.FieldStatus.LIVE,
                     canonical.isScreenOn, Modifier.widthIn(max = 300.dp).fillMaxWidth().alpha(st.gaugeBrightness),
-                    healthPercent = healthLifePercent(canonical.batteryLevel, canonical.temperatureCelsius, healthReading.healthPct),
-                    healthIsEstimate = healthReading.healthPct == null || healthReading.fullChargeIsEstimate,
+                    healthPercent = healthLifePercent(healthReading.healthPct),
                     charging = canonical.isCharging, animationsEnabled = animSettings.animationsEnabled)
             }
             Text(label, color = pctColor, fontSize = 13.sp)
