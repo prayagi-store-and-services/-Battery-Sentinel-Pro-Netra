@@ -175,8 +175,13 @@ class LivePowerTelemetry(
         fun currentMa(s: BatterySnapshot): Double? {
             val raw = s.rawCurrentMicroAmps ?: return null
             if (raw == Int.MIN_VALUE || raw == Int.MAX_VALUE || raw == 0) return null
-            // Follow the Android API unit, not magnitude guesses (5000 microamps is 5 mA, not 5000 mA).
-            val ma = raw.toDouble() / 1000.0
+            // Android says microamps, but many phones report milliamps. The shared rule in ChargingSpeedEngine decides.
+            val charging = s.status == BatteryManager.BATTERY_STATUS_CHARGING && s.plugged > 0
+            val active = charging || s.status == BatteryManager.BATTERY_STATUS_DISCHARGING
+            val mag = abs(raw.toLong())
+            val lowest = if (charging) 1L else 2000L
+            // Same rule as ChargingSpeedEngine, kept in Double so small microamp readings keep their decimals.
+            val ma = if (active && mag in lowest..19999L) raw.toDouble() else raw.toDouble() / 1000.0
             return if (abs(ma) <= 30_000.0) ma else null
         }
 
