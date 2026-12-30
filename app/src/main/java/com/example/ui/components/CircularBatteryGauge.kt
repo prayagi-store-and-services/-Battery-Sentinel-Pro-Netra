@@ -51,8 +51,7 @@ fun CircularBatteryGauge(
             canonical.isDataFresh && canonical.fieldStates.levelStatus == com.example.model.FieldStatus.LIVE &&
                 canonical.fieldStates.tempStatus == com.example.model.FieldStatus.LIVE,
             canonical.isScreenOn, Modifier.widthIn(max = 300.dp).fillMaxWidth(),
-            healthPercent = healthLifePercent(canonical.batteryLevel, canonical.temperatureCelsius, healthReading.healthPct),
-            healthIsEstimate = healthReading.healthPct == null || healthReading.fullChargeIsEstimate,
+            healthPercent = healthLifePercent(healthReading.healthPct),
             charging = canonical.isCharging, animationsEnabled = gaugeSettings.animationsEnabled)
         val status = when(canonical.isCharging) {
             true -> listOfNotNull(canonical.pluggedType?.name, canonical.chargingSpeed.displayLabel,
