@@ -125,7 +125,7 @@ class ThermalGuardianController(private val app: Context) {
                 thermalListener?.let { pm?.removeThermalStatusListener(it) }
             } catch (_: Exception) {}
         }
-        restoreBrightnessIfOurs()
+        restoreControlsIfOurs()
         _ui.value = _ui.value.copy(enabled = false, controlsApplied = false)
     }
 
@@ -182,10 +182,11 @@ class ThermalGuardianController(private val app: Context) {
                         }
                     }
                 }
+                is ThermalGuardianPolicy.Directive.ApplyMonitorControls -> if (!test) applyMonitorControls()
                 is ThermalGuardianPolicy.Directive.ApplyLightControls -> if (!test) dimScreen(LIGHT_BRIGHTNESS)
                 is ThermalGuardianPolicy.Directive.ApplyActiveControls -> if (!test) dimScreen(ACTIVE_BRIGHTNESS)
                 is ThermalGuardianPolicy.Directive.ApplySevereControls -> if (!test) dimScreen(ACTIVE_BRIGHTNESS)
-                is ThermalGuardianPolicy.Directive.RestoreControls -> if (!test) restoreBrightnessIfOurs()
+                is ThermalGuardianPolicy.Directive.RestoreControls -> if (!test) restoreControlsIfOurs()
                 is ThermalGuardianPolicy.Directive.IdentifyHeavyApps -> identifyHeavyApps(test)
                 is ThermalGuardianPolicy.Directive.Notify -> dispatchWarning(d, test, policy.status().zone, ::speak, ::postWarning)
                 is ThermalGuardianPolicy.Directive.ClearNotification -> clearWarning()
@@ -214,8 +215,38 @@ class ThermalGuardianController(private val app: Context) {
         ThermalGuardianLog.addEvent(if (brightnessDimmed) "brightness_dimmed_to_$target" else "brightness_skipped_consent_permission_or_owner")
     }
 
+    private fun applyMonitorControls() {
+        try {
+            SavingConsent.setSync(app, true)
+            SavingSettings.pauseSync(app, "thermal")
+        } catch (_: Exception) {}
+        try {
+            SavingConsent.setDisplay(app, true)
+            dimScreen(MONITOR_BRIGHTNESS)
+        } catch (_: Exception) {}
+        try {
+            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val suspects = HeatSuspects.find(app, lastTempC, requireHot = false)
+            for (suspect in suspects) {
+                if (suspect.packageName != app.packageName) {
+                    am?.killBackgroundProcesses(suspect.packageName)
+                }
+            }
+            ThermalGuardianLog.addEvent("background_usage_stopped_at_35c")
+        } catch (_: Exception) {}
+    }
+
     private fun restoreBrightnessIfOurs() {
         if (SavingSettings.restoreDisplay(app, "thermal")) brightnessDimmed = false
+    }
+
+    private fun restoreControlsIfOurs() {
+        try {
+            SavingSettings.restoreDisplay(app, "thermal")
+            SavingSettings.restoreSync(app, "thermal")
+            brightnessDimmed = false
+            ThermalGuardianLog.addEvent("controls_restored")
+        } catch (_: Exception) {}
     }
 
     private fun identifyHeavyApps(test: Boolean) {
@@ -285,6 +316,7 @@ class ThermalGuardianController(private val app: Context) {
 
         private const val CHANNEL_ID = "thermal_guardian_channel"
         private const val NOTIF_ID = 42042
+        private const val MONITOR_BRIGHTNESS = 80  // ~31%
         private const val LIGHT_BRIGHTNESS = 102   // ~40%
         private const val ACTIVE_BRIGHTNESS = 64   // ~25%
         private const val STALE_READ_MS = 120_000L // a battery read older than this is treated as unavailable

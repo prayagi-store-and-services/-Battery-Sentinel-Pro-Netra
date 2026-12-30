@@ -19,11 +19,12 @@ class ThermalGuardianPolicyTest {
     }
 
     @Test
-    fun `monitor zone only watches`() {
+    fun `monitor zone applies automatic controls at 35C`() {
         val p = ThermalGuardianPolicy()
-        val d = p.onSample(0L, 36f, false)
+        val d = p.onSample(0L, 35.5f, false)
         assertEquals(ThermalGuardianPolicy.Zone.MONITOR, p.zone)
-        assertTrue(d.none { it is ThermalGuardianPolicy.Directive.ApplyLightControls })
+        assertTrue(d.any { it is ThermalGuardianPolicy.Directive.ApplyMonitorControls })
+        assertTrue(p.controlsApplied)
     }
 
     @Test

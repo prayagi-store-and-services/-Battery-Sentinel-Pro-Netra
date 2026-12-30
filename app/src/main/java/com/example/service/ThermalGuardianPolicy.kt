@@ -23,6 +23,8 @@ class ThermalGuardianPolicy {
     sealed class Directive {
         /** Speak a line to the user. [critical] plays even at night; [test] marks a user-triggered test. */
         data class Speak(val text: String, val critical: Boolean, val test: Boolean = false) : Directive()
+        /** Automatically turn off auto-sync, reduce screen brightness, and control background usage when temp reaches 35C+. */
+        data object ApplyMonitorControls : Directive()
         /** Dim the screen to the light level and cut the Guardian's own heavy work. */
         data object ApplyLightControls : Directive()
         /** Dim further, check charging, and name recently used heavy apps. */
@@ -134,6 +136,12 @@ class ThermalGuardianPolicy {
         // --- escalation (immediate) ---
         if (newZone.ordinal > zone.ordinal) {
             when (newZone) {
+                Zone.MONITOR -> {
+                    if (zone == Zone.COOL) startEpisode(nowMs, tempC, charging)
+                    zone = Zone.MONITOR
+                    out.add(Directive.ApplyMonitorControls)
+                    out.add(Directive.LogEvent("monitor_controls_on"))
+                }
                 Zone.LIGHT -> {
                     if (zone == Zone.COOL || zone == Zone.MONITOR) startEpisode(nowMs, tempC, charging)
                     zone = Zone.LIGHT
