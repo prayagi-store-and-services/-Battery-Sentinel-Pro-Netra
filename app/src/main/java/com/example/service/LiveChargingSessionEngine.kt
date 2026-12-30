@@ -429,7 +429,7 @@ class LiveChargingSessionEngine(
         // Normalize current based on device fuel-gauge unit conventions
         val currentMa = rawCurrentMicroAmps?.let { raw ->
             if (raw == Int.MIN_VALUE) null
-            else speedEngine.normalizeToMilliAmps(raw, activeCurrentFlow = true)
+            else speedEngine.normalizeToMilliAmps(raw, activeCurrentFlow = true, charging = true)
         }
         val currentMaFloat = currentMa?.let {
             val ma = abs(it).toFloat()
