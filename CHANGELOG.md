@@ -4,6 +4,9 @@ All user-facing release notes are maintained here. The guarded release workflow 
 
 ## [Unreleased]
 
+### Added
+- Thermal Guardian: a new first stage at 35C+ (Monitor) pauses auto-sync, lowers screen brightness and stops background apps it identifies as heat suspects; the earlier controls are restored when the device cools. This stage eases load and warns; it cannot stop charging or cool hardware.
+
 ### Fixed
 - Charge target alert: the place where the target is set and the status card now state plainly that the app can alert but cannot stop charging, because Android gives no app that control. The target stays an alert, never a cutoff.
 - Charge target alert: when Android will not show the alert (notifications off for the app, the notification permission not granted, or the Alerts channel muted), the status card now says so instead of leaving the alert to fail silently.
