@@ -80,10 +80,10 @@ No test result, performance number, device compatibility statement or privacy gu
 | Item | Value |
 |---|---|
 | Branch | `docs/phase-01-audit-evidence` |
-| Commit that added the eight reports | `40951c2a16c660ed1fb8ba7bb761eb06edb479bb` |
+| Commit that replaced the reports on `main` with these | `af4dd791e1eb589f8d7bc1f9d01c1b91f2da58ef` |
 | PR | https://github.com/prayagi-store-and-services/-Battery-Sentinel-Pro-Netra/pull/365 (draft, base `main`) |
 | Files in PR | the eight files under `docs/phase-01/` only |
-| Follow-up commit on the same branch | fills this GitHub table with the real SHA and PR URL; no other content changed |
+| Follow-up commit on the same branch | fills this GitHub table with the real SHA; no other content changed |
 
 ## 8. Replacement of the earlier reports already on main
 
