@@ -14,7 +14,7 @@ All user-facing release notes are maintained here. The guarded release workflow 
 - Update check: a failed check now retries after 15 minutes instead of waiting six hours, so one offline launch or one rate-limited reply no longer hides a new version for the rest of the day. Verified metadata is still shared for six hours.
 
 ### Verification limits
-- Automated CI evidence plus the owner's on-phone test-APK check of this same code before publication. Physical heat, drain and on-device behavior are verified only through that check, not claimed beyond it. No power saving, cooling or charging hardware-control claim. Keep Play Protect ON.
+- Automated CI evidence only (Guarded Release gates: exact-head check, debug build and unit tests, PDF instrumentation, CodeQL, signed-APK certificate continuity and version readback). Physical install, heat, drain and on-device behavior are NOT VERIFIED. No power saving, cooling or charging hardware-control claim. Keep Play Protect ON.
 
 ## [2.2.48] - 2026-12-04
 
