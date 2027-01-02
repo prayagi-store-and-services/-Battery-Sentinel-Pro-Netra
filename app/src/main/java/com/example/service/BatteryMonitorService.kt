@@ -832,8 +832,21 @@ class BatteryMonitorService : Service() {
         private val _liveTelemetryFlow = MutableStateFlow(BatteryTelemetry())
         val liveTelemetryFlow: StateFlow<BatteryTelemetry> = _liveTelemetryFlow.asStateFlow()
 
+        /**
+         * Android 12+ refuses a foreground-service start that comes from the background, and it
+         * refuses a plain [Context.startService] from the background for the same reason. There is
+         * no fallback that works, so none is attempted: when the app is not visible the start is
+         * skipped, the refusal is recorded for the in-app notice, and one tap-to-open notification
+         * asks the user to start monitoring themselves. A refusal raised by the OS is handled the
+         * same way instead of being retried.
+         */
         fun startService(context: Context) {
             if (!CrashRecoveryGate.allowed(context)) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !appVisibleCheck(context)) {
+                CrashRecoveryGate.startResult("battery monitor", false)
+                notifyStartRefused(context)
+                return
+            }
             try {
                 val intent = Intent(context, BatteryMonitorService::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
@@ -841,7 +854,50 @@ class BatteryMonitorService : Service() {
                 CrashRecoveryGate.startResult("battery monitor", true)
             } catch (e: Exception) {
                 CrashRecoveryGate.startResult("battery monitor", false)
-                Log.e("BatteryMonitorService", "Failed to start battery monitor", e)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isForegroundStartRefusal(e)) {
+                    Log.w("BatteryMonitorService", "Android refused the background start; asking the user to open the app")
+                    notifyStartRefused(context)
+                } else {
+                    Log.e("BatteryMonitorService", "Failed to start battery monitor", e)
+                }
+            }
+        }
+
+        /** Test seam: production always uses the real process importance check. */
+        internal var appVisibleCheck: (Context) -> Boolean = { appVisible(it) }
+
+        /** True only when this app's own process is positively seen in the foreground. */
+        internal fun appVisible(context: Context): Boolean {
+            val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+                ?: return true
+            val processes = try { manager.runningAppProcesses } catch (_: Exception) { null } ?: return true
+            val myPid = android.os.Process.myPid()
+            val mine = processes.firstOrNull { it.pid == myPid } ?: return true
+            return mine.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        }
+
+        /**
+         * Android 12+ raises ForegroundServiceStartNotAllowedException when it refuses the start.
+         * Matched by class name so this file needs no API-31-only type reference.
+         */
+        internal fun isForegroundStartRefusal(failure: Exception): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+            var type: Class<*>? = failure.javaClass
+            while (type != null) {
+                if (type.name == "android.app.ForegroundServiceStartNotAllowedException") return true
+                type = type.superclass
+            }
+            return false
+        }
+
+        internal fun notifyStartRefused(context: Context) {
+            try {
+                SentinelStatusNotification.ensureChannel(context)
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    ?: return
+                manager.notify(BatteryNotificationIds.START_REFUSED, SentinelStatusNotification.buildStartRefused(context))
+            } catch (e: Exception) {
+                Log.e("BatteryMonitorService", "Could not post the start-refused notice", e)
             }
         }
     }

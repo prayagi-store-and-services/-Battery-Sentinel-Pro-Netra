@@ -49,6 +49,22 @@ object SentinelStatusNotification {
             .setOngoing(true).setPriority(NotificationCompat.PRIORITY_LOW).setContentIntent(pendingIntent).build()
     }
 
+    /**
+     * Shown when Android refuses a background foreground-service start (Android 12+) or when the
+     * app knows the start cannot be allowed because it is in the background. One tap opens the app,
+     * which is the only route that is actually permitted.
+     */
+    fun buildStartRefused(context: Context): Notification {
+        val pendingIntent = PendingIntent.getActivity(context, 0, Brand.launchIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val text = "Android blocked the background start. Tap to open the app and start monitoring."
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground).setContentTitle(Brand.name)
+            .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(false).setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT).setContentIntent(pendingIntent).build()
+    }
+
     fun build(context: Context, state: NetraCentralState): Notification {
         val intent = Brand.launchIntent(context)
         val pendingIntent = PendingIntent.getActivity(

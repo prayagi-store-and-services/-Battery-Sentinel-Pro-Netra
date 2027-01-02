@@ -72,6 +72,47 @@ class CrashRecoveryGateTest {
         assertTrue(CrashRecoveryGate.startFailures.value.contains("battery monitor"))
         assertEquals(0,c.getSharedPreferences("netra_crash_recovery",0).getInt("count",0))
     }
+    @Test fun backgroundStartIsNotAttemptedAndAsksTheUserToOpenTheApp() {
+        var foreground=0;var ordinary=0
+        val counting=object:android.content.ContextWrapper(c){
+            override fun startForegroundService(intent:android.content.Intent):android.content.ComponentName? { foreground++;return null }
+            override fun startService(intent:android.content.Intent):android.content.ComponentName? { ordinary++;return null }
+        }
+        val previous=BatteryMonitorService.appVisibleCheck
+        try {
+            BatteryMonitorService.appVisibleCheck={ false }
+            BatteryMonitorService.startService(counting)
+        } finally { BatteryMonitorService.appVisibleCheck=previous }
+        assertEquals(0,foreground);assertEquals(0,ordinary)
+        assertTrue(CrashRecoveryGate.startFailures.value.contains("battery monitor"))
+        val manager=c.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val shadow=org.robolectric.Shadows.shadowOf(manager)
+        assertEquals(1,shadow.size())
+        val posted=shadow.getNotification(BatteryNotificationIds.START_REFUSED)
+        assertNotNull(posted)
+        assertTrue(posted.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString().contains("Tap"))
+        assertFalse(org.robolectric.Shadows.shadowOf(manager).isNotificationCancelled(BatteryNotificationIds.START_REFUSED))
+    }
+    @Test fun osForegroundStartRefusalAsksTheUserWithoutOrdinaryRetry() {
+        var ordinary=0
+        val refusal = Class.forName("android.app.ForegroundServiceStartNotAllowedException")
+            .getConstructor(String::class.java).newInstance("test refusal") as Exception
+        val refusing=object:android.content.ContextWrapper(c){
+            override fun startForegroundService(intent:android.content.Intent):android.content.ComponentName? {
+                throw refusal
+            }
+            override fun startService(intent:android.content.Intent):android.content.ComponentName? { ordinary++;return null }
+        }
+        val previous=BatteryMonitorService.appVisibleCheck
+        try {
+            BatteryMonitorService.appVisibleCheck={ true }
+            BatteryMonitorService.startService(refusing)
+        } finally { BatteryMonitorService.appVisibleCheck=previous }
+        assertEquals(0,ordinary)
+        assertTrue(CrashRecoveryGate.startFailures.value.contains("battery monitor"))
+        val manager=c.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        assertNotNull(org.robolectric.Shadows.shadowOf(manager).getNotification(BatteryNotificationIds.START_REFUSED))
+    }
     @Test fun refusedStartsAreVisibleButNotCrashes() {
         CrashRecoveryGate.startResult("battery monitor",false)
         assertTrue(CrashRecoveryGate.startFailures.value.contains("battery monitor"))

@@ -7,4 +7,5 @@ object BatteryNotificationIds {
     const val OVERHEAT = 2003
     const val THRESHOLD = 2004
     const val TARGET_TEST = 2005
+    const val START_REFUSED = 2006
 }
