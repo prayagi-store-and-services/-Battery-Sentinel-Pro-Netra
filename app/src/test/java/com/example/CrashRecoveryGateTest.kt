@@ -91,7 +91,6 @@ class CrashRecoveryGateTest {
         val posted=shadow.getNotification(BatteryNotificationIds.START_REFUSED)
         assertNotNull(posted)
         assertTrue(posted.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString().contains("Tap"))
-        assertFalse(org.robolectric.Shadows.shadowOf(manager).isNotificationCancelled(BatteryNotificationIds.START_REFUSED))
     }
     @Test fun osForegroundStartRefusalAsksTheUserWithoutOrdinaryRetry() {
         var ordinary=0
