@@ -836,19 +836,8 @@ class BatteryMonitorService : Service() {
             if (!CrashRecoveryGate.allowed(context)) return
             try {
                 val intent = Intent(context, BatteryMonitorService::class.java)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    try {
-                        context.startForegroundService(intent)
-                    } catch (_: android.app.ForegroundServiceStartNotAllowedException) {
-                        context.startService(intent)
-                    } catch (_: Exception) {
-                        context.startService(intent)
-                    }
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
-                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
+                else context.startService(intent)
                 CrashRecoveryGate.startResult("battery monitor", true)
             } catch (e: Exception) {
                 CrashRecoveryGate.startResult("battery monitor", false)
