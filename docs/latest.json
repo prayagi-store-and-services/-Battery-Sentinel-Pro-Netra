@@ -1,7 +1,7 @@
 {
-  "tag": "v2.2.50",
-  "versionCode": 130,
-  "sha256": "f11030747f3724397572af5fb3aebb64d6316751dc587947a5a1c82be80ba190",
-  "size": 17770776,
+  "tag": "v2.2.51",
+  "versionCode": 131,
+  "sha256": "55a0d1fd970b06c742f90adba2f10a14308f303efed4ada4d442ba58c83e1191",
+  "size": 17770772,
   "notes": "Backup update source. The app prefers the GitHub API and uses this file only when the API fails."
 }
